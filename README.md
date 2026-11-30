@@ -3,7 +3,7 @@
 [![Rust 1.80+](https://img.shields.io/badge/Rust-1.80+-orange.svg?logo=rust&logoColor=white)](https://www.rust-lang.org/)
 [![wgpu 24](https://img.shields.io/badge/wgpu-v24-blue.svg?logo=webgpu&logoColor=white)](https://wgpu.rs/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![Release: v1.0.0](https://img.shields.io/badge/release-v1.0.0-blueviolet.svg)](https://github.com/leouofa/ninja-shader/releases)
+[![Release: v1.1.0](https://img.shields.io/badge/release-v1.1.0-blueviolet.svg)](https://github.com/loud-thunder/ninja-shader/releases)
 [![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-lightgrey.svg)](#installation--requirements)
 [![Shaders](https://img.shields.io/badge/shaders-WGSL%20%7C%20GLSL-red.svg)](#shader-library-contract-abi)
 
@@ -90,7 +90,37 @@ sudo apt update && sudo apt install -y ffmpeg
 choco install ffmpeg
 ```
 
-### 2. Build & Launch
+### 2. Installation on macOS (Pre-built Binary)
+
+#### Quick Install (One-Liner)
+Download the standalone release binary directly into `~/.local/bin` and make it executable:
+
+```bash
+mkdir -p ~/.local/bin && \
+curl -fsSL https://github.com/loud-thunder/ninja-shader/releases/download/v1.1.0/ninja-shader -o ~/.local/bin/ninja-shader && \
+chmod +x ~/.local/bin/ninja-shader
+```
+
+#### PATH Setup
+Ensure `~/.local/bin` is in your `$PATH`. If it isn't already present, add it to your `~/.zshrc` (or `~/.bashrc`):
+
+```bash
+export PATH="$HOME/.local/bin:$PATH"
+```
+
+Then reload your shell:
+```bash
+source ~/.zshrc
+```
+
+#### macOS Gatekeeper Note
+If macOS blocks execution because the standalone binary is unnotarized, clear the quarantine attribute:
+
+```bash
+xattr -d com.apple.quarantine ~/.local/bin/ninja-shader
+```
+
+### 3. Building from Source (Alternative)
 
 #### Quick Developer Install (Symlink)
 To build the release binary and symlink `ninja-shader` into your PATH:
@@ -102,7 +132,7 @@ To build the release binary and symlink `ninja-shader` into your PATH:
 #### Manual Build
 ```bash
 # Clone repository
-git clone https://github.com/leouofa/ninja-shader.git
+git clone https://github.com/loud-thunder/ninja-shader.git
 cd ninja-shader
 
 # Build release binary
@@ -112,7 +142,7 @@ cargo build --release
 ./target/release/ninja-shader gui -i test_input.mp4
 ```
 
-### 3. CLI Video Rendering
+### 4. CLI Video Rendering
 
 Render a full multi-pass pipeline directly from the terminal:
 
