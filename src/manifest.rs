@@ -172,6 +172,8 @@ pub struct ShaderManifest {
 
     #[serde(skip)]
     pub manifest_path: PathBuf,
+    #[serde(skip)]
+    pub embedded_source: Option<String>,
 }
 
 impl ShaderManifest {
@@ -182,6 +184,20 @@ impl ShaderManifest {
         let mut manifest: ShaderManifest = toml::from_str(&content)
             .with_context(|| format!("Failed to parse shader manifest TOML at {:?}", path))?;
         manifest.manifest_path = path.to_path_buf();
+        manifest.embedded_source = None;
+        Ok(manifest)
+    }
+
+    pub fn load_from_str(
+        content: &str,
+        virtual_path: impl AsRef<Path>,
+        embedded_source: Option<String>,
+    ) -> Result<Self> {
+        let virtual_path = virtual_path.as_ref();
+        let mut manifest: ShaderManifest = toml::from_str(content)
+            .with_context(|| format!("Failed to parse shader manifest TOML at {:?}", virtual_path))?;
+        manifest.manifest_path = virtual_path.to_path_buf();
+        manifest.embedded_source = embedded_source;
         Ok(manifest)
     }
 

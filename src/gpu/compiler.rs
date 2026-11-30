@@ -100,9 +100,13 @@ impl ShaderCompiler {
         device: &wgpu::Device,
         manifest: &ShaderManifest,
     ) -> Result<wgpu::ShaderModule> {
-        let source_path = manifest.source_path();
-        let raw_code = std::fs::read_to_string(&source_path)
-            .with_context(|| format!("Failed to read shader file at {:?}", source_path))?;
+        let raw_code = if let Some(ref code) = manifest.embedded_source {
+            code.clone()
+        } else {
+            let source_path = manifest.source_path();
+            std::fs::read_to_string(&source_path)
+                .with_context(|| format!("Failed to read shader file at {:?}", source_path))?
+        };
 
         let full_code = Self::prepare_shader_source(manifest, &raw_code);
 

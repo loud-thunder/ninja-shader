@@ -1,4 +1,4 @@
-use anyhow::{Context, Result};
+use anyhow::{bail, Context, Result};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -223,6 +223,31 @@ impl PipelineConfig {
             .with_context(|| format!("Failed to parse pipeline TOML at {:?}", path))?;
         config.config_path = path.to_path_buf();
         Ok(config)
+    }
+
+    pub fn load_from_str(content: &str, virtual_path: impl AsRef<Path>) -> Result<Self> {
+        let virtual_path = virtual_path.as_ref();
+        let mut config: PipelineConfig = toml::from_str(content)
+            .with_context(|| format!("Failed to parse pipeline TOML at {:?}", virtual_path))?;
+        config.config_path = virtual_path.to_path_buf();
+        Ok(config)
+    }
+
+    pub fn load_from_file_or_embedded(path: impl AsRef<Path>) -> Result<Self> {
+        let p = path.as_ref();
+        if p.exists() {
+            return Self::load_from_file(p);
+        }
+
+        let p_str = p.to_string_lossy();
+        if let Some(cfg) = crate::embedded::get_embedded_pipeline(&p_str) {
+            return Ok(cfg);
+        }
+
+        bail!(
+            "Failed to find pipeline configuration at {:?} (checked local disk and embedded recipes)",
+            p
+        );
     }
 
     /// Resolve relative path from pipeline config file directory

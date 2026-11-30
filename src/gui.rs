@@ -303,7 +303,7 @@ impl GuiApp {
     }
 
     fn load_pipeline(&mut self, path: &Path) {
-        match PipelineConfig::load_from_file(path) {
+        match PipelineConfig::load_from_file_or_embedded(path) {
             Ok(config) => {
                 self.selected_pipeline_path = Some(path.to_path_buf());
                 self.update_output_filename();
@@ -569,34 +569,53 @@ fn toml_to_param_value(val: &toml::Value, default: &ParamValue) -> ParamValue {
 
 fn scan_pipelines(dir: &Path) -> Vec<PipelineItem> {
     let mut items = Vec::new();
-    if !dir.exists() {
-        return items;
+
+    if dir.exists() {
+        if let Ok(entries) = std::fs::read_dir(dir) {
+            for entry in entries.flatten() {
+                let path = entry.path();
+                if path.extension().map_or(false, |ext| ext == "toml") {
+                    let filename = path
+                        .file_name()
+                        .unwrap_or_default()
+                        .to_string_lossy()
+                        .to_string();
+
+                    let (name, desc, count) = if let Ok(cfg) = PipelineConfig::load_from_file(&path) {
+                        (cfg.name, cfg.description.unwrap_or_default(), cfg.passes.len())
+                    } else {
+                        (filename.clone(), String::new(), 0)
+                    };
+
+                    items.push(PipelineItem {
+                        path,
+                        filename,
+                        name,
+                        description: desc,
+                        passes_count: count,
+                    });
+                }
+            }
+        }
     }
 
-    if let Ok(entries) = std::fs::read_dir(dir) {
-        for entry in entries.flatten() {
-            let path = entry.path();
-            if path.extension().map_or(false, |ext| ext == "toml") {
-                let filename = path
-                    .file_name()
-                    .unwrap_or_default()
-                    .to_string_lossy()
-                    .to_string();
+    // Strict fallback: if no pipelines found on disk, load from embedded library
+    if items.is_empty() {
+        for cfg in crate::embedded::list_embedded_pipelines() {
+            let filename = cfg
+                .config_path
+                .file_name()
+                .unwrap_or_default()
+                .to_string_lossy()
+                .to_string();
 
-                let (name, desc, count) = if let Ok(cfg) = PipelineConfig::load_from_file(&path) {
-                    (cfg.name, cfg.description.unwrap_or_default(), cfg.passes.len())
-                } else {
-                    (filename.clone(), String::new(), 0)
-                };
-
-                items.push(PipelineItem {
-                    path,
-                    filename,
-                    name,
-                    description: desc,
-                    passes_count: count,
-                });
-            }
+            items.push(PipelineItem {
+                path: cfg.config_path.clone(),
+                filename,
+                name: cfg.name,
+                description: cfg.description.unwrap_or_default(),
+                passes_count: cfg.passes.len(),
+            });
         }
     }
 

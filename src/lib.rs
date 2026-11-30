@@ -1,4 +1,5 @@
 pub mod cli;
+pub mod embedded;
 pub mod gpu;
 pub mod gui;
 pub mod manifest;

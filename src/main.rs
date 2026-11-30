@@ -27,7 +27,7 @@ fn main() -> Result<()> {
 }
 
 fn handle_render(args: RenderArgs, shaders_dir: &Path) -> Result<()> {
-    let pipeline = PipelineConfig::load_from_file(&args.pipeline)?;
+    let pipeline = PipelineConfig::load_from_file_or_embedded(&args.pipeline)?;
     let shader_dirs = vec![shaders_dir.to_path_buf(), PathBuf::from("shaders")];
 
     let input_path = if let Some(ref p) = args.input {
@@ -179,7 +179,7 @@ fn handle_render(args: RenderArgs, shaders_dir: &Path) -> Result<()> {
 }
 
 fn handle_preview(args: PreviewArgs, shaders_dir: &Path) -> Result<()> {
-    let pipeline = PipelineConfig::load_from_file(&args.pipeline)?;
+    let pipeline = PipelineConfig::load_from_file_or_embedded(&args.pipeline)?;
     let shader_dirs = vec![shaders_dir.to_path_buf(), PathBuf::from("shaders")];
 
     let input_path = if let Some(ref p) = args.input {
@@ -223,6 +223,11 @@ fn handle_list(shaders_dir: &Path) -> Result<()> {
 
     manifests.sort_by(|a, b| a.name.cmp(&b.name));
     manifests.dedup_by(|a, b| a.name == b.name);
+
+    // Strict fallback: if no shaders found on disk, load from embedded library
+    if manifests.is_empty() {
+        manifests = ninja_shader::embedded::list_embedded_shaders();
+    }
 
     println!("\x1b[1;36m=== ninja-shader Library ({} shaders found) ===\x1b[0m\n", manifests.len());
     for m in &manifests {
@@ -351,7 +356,7 @@ description = "Effect intensity multiplier"
 }
 
 fn handle_validate(args: ValidateArgs, shaders_dir: &Path) -> Result<()> {
-    let pipeline = PipelineConfig::load_from_file(&args.pipeline)?;
+    let pipeline = PipelineConfig::load_from_file_or_embedded(&args.pipeline)?;
     let shader_dirs = vec![shaders_dir.to_path_buf(), PathBuf::from("shaders")];
 
     println!("\x1b[1;36mValidating pipeline:\x1b[0m {:?} ({} passes)", args.pipeline, pipeline.passes.len());

@@ -144,7 +144,7 @@ impl PreviewApp {
 
     fn reload_pipeline(&mut self) {
         println!("\x1b[33m[ninja-shader] Hot-reload triggered...\x1b[0m");
-        match PipelineConfig::load_from_file(&self.pipeline_path) {
+        match PipelineConfig::load_from_file_or_embedded(&self.pipeline_path) {
             Ok(new_config) => {
                 if let Some(ref mut engine) = self.engine {
                     match engine.build_passes(&new_config, &self.shaders_dirs) {
@@ -248,7 +248,7 @@ impl ApplicationHandler for PreviewApp {
         surface.configure(&device, &surface_config);
 
         // Load pipeline config
-        let pipeline_config = PipelineConfig::load_from_file(&self.pipeline_path)
+        let pipeline_config = PipelineConfig::load_from_file_or_embedded(&self.pipeline_path)
             .expect("Failed to load pipeline config");
 
         // Init GPU engine

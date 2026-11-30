@@ -333,3 +333,67 @@ fn test_generative_textures_voronoi_and_noise() {
         );
     }
 }
+
+#[test]
+fn test_embedded_manifests_and_pipelines_count() {
+    let embedded_shaders = ninja_shader::embedded::list_embedded_shaders();
+    assert_eq!(
+        embedded_shaders.len(),
+        42,
+        "Expected exactly 42 embedded shaders, found {}",
+        embedded_shaders.len()
+    );
+
+    let embedded_pipelines = ninja_shader::embedded::list_embedded_pipelines();
+    assert_eq!(
+        embedded_pipelines.len(),
+        76,
+        "Expected exactly 76 embedded pipelines, found {}",
+        embedded_pipelines.len()
+    );
+
+    // Verify lookup by name and embedded source presence
+    let crt = ninja_shader::embedded::get_embedded_shader_manifest("crt_scanlines")
+        .expect("crt_scanlines should exist in embedded shaders");
+    assert!(
+        crt.embedded_source.is_some(),
+        "crt_scanlines should contain embedded source code"
+    );
+
+    let retro_crt = ninja_shader::embedded::get_embedded_pipeline("retro_crt")
+        .expect("retro_crt should exist in embedded pipelines");
+    assert!(!retro_crt.passes.is_empty());
+
+    let pattern_asset = ninja_shader::embedded::get_embedded_asset("assets/pattern.png")
+        .expect("assets/pattern.png should exist in embedded assets");
+    assert!(!pattern_asset.is_empty());
+}
+
+#[test]
+fn test_embedded_shader_resolution_and_compilation_headless() {
+    let empty_search_dirs: Vec<PathBuf> = Vec::new();
+    let manifest = ninja_shader::gpu::resolve_shader_manifest("crt_scanlines", &empty_search_dirs)
+        .expect("Should resolve crt_scanlines from embedded library with empty search dirs");
+
+    assert!(manifest.embedded_source.is_some());
+
+    let instance = wgpu::Instance::default();
+    let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
+        power_preference: wgpu::PowerPreference::HighPerformance,
+        compatible_surface: None,
+        force_fallback_adapter: false,
+    }))
+    .expect("GPU adapter required for testing");
+
+    let (device, _) = pollster::block_on(adapter.request_device(
+        &wgpu::DeviceDescriptor {
+            label: Some("test_embedded_device"),
+            ..Default::default()
+        },
+        None,
+    ))
+    .expect("GPU device required for testing");
+
+    let sm = ShaderCompiler::compile_fragment_shader(&device, &manifest);
+    assert!(sm.is_ok(), "Failed to compile embedded shader: {:?}", sm.err());
+}

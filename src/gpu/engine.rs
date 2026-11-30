@@ -544,13 +544,19 @@ impl GpuEngine {
         _filter: TextureFilter,
         _address_mode: AddressMode,
     ) -> Result<(wgpu::Texture, wgpu::TextureView)> {
-        if !path.exists() {
+        let path_str = path.to_string_lossy();
+        let img = if path.exists() {
+            image::open(path)
+                .with_context(|| format!("Failed to load auxiliary texture at {:?}", path))?
+                .to_rgba8()
+        } else if let Some(bytes) = crate::embedded::get_embedded_asset(&path_str) {
+            image::load_from_memory(bytes)
+                .with_context(|| format!("Failed to decode embedded texture at {:?}", path))?
+                .to_rgba8()
+        } else {
             return self.create_dummy_texture();
-        }
+        };
 
-        let img = image::open(path)
-            .with_context(|| format!("Failed to load auxiliary texture at {:?}", path))?
-            .to_rgba8();
         let (width, height) = img.dimensions();
 
         let tex = self.device.create_texture(&wgpu::TextureDescriptor {
@@ -778,5 +784,10 @@ pub fn resolve_shader_manifest(name: &str, search_dirs: &[PathBuf]) -> Result<Sh
         }
     }
 
-    bail!("Could not find shader '{}' in search paths {:?}", name, search_dirs);
+    // 3. Fallback to embedded shaders
+    if let Some(embedded_manifest) = crate::embedded::get_embedded_shader_manifest(name) {
+        return Ok(embedded_manifest);
+    }
+
+    bail!("Could not find shader '{}' in search paths {:?} or embedded library", name, search_dirs);
 }
