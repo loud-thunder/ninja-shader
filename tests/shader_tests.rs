@@ -11,9 +11,9 @@ fn test_discover_and_parse_all_starter_shaders() {
     for entry in std::fs::read_dir(&shaders_dir).unwrap() {
         let entry = entry.unwrap();
         let path = entry.path();
-        if path.extension().map_or(false, |e| e == "toml") {
+        if path.extension().is_some_and(|e| e == "toml") {
             let manifest = ninja_shader::manifest::ShaderManifest::load_from_file(&path)
-                .expect(&format!("Failed to parse {:?}", path));
+                .unwrap_or_else(|_| panic!("Failed to parse {:?}", path));
             assert!(!manifest.name.is_empty());
             assert!(
                 manifest.source_path().exists(),
@@ -54,10 +54,10 @@ fn test_compile_all_starter_shaders_headless_wgpu() {
     for entry in std::fs::read_dir(&shaders_dir).unwrap() {
         let entry = entry.unwrap();
         let path = entry.path();
-        if path.extension().map_or(false, |e| e == "toml") {
+        if path.extension().is_some_and(|e| e == "toml") {
             let manifest = ninja_shader::manifest::ShaderManifest::load_from_file(&path).unwrap();
             let _module = ShaderCompiler::compile_fragment_shader(&device, &manifest)
-                .expect(&format!("Failed to compile shader {}", manifest.name));
+                .unwrap_or_else(|_| panic!("Failed to compile shader {}", manifest.name));
         }
     }
 }
@@ -156,7 +156,7 @@ fn test_all_pipelines_compile_and_render_headless() {
     for entry in std::fs::read_dir(&pipelines_dir).unwrap() {
         let entry = entry.unwrap();
         let path = entry.path();
-        if path.extension().map_or(false, |e| e == "toml") {
+        if path.extension().is_some_and(|e| e == "toml") {
             pipeline_paths.push(path);
         }
     }

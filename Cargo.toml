@@ -2,6 +2,18 @@
 name = "ninja-shader"
 version = "1.1.1"
 edition = "2021"
+description = "GPU-accelerated video shader processing pipeline and live creative studio"
+license = "MIT"
+repository = "https://github.com/loud-thunder/ninja-shader"
+readme = "README.md"
+keywords = ["shader", "wgpu", "video", "glsl", "wgsl"]
+categories = ["multimedia::video", "rendering", "graphics"]
+exclude = [
+    "*.mp4",
+    "output/",
+    "projects/",
+    "archive/",
+]
 
 [dependencies]
 wgpu = { version = "24", features = ["glsl"] }

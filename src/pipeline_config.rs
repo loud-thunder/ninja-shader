@@ -41,43 +41,34 @@ fn default_copy_audio() -> bool {
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]
+#[derive(Default)]
 pub enum GeneratorKind {
+    #[default]
     Voronoi,
     Noise,
 }
 
-impl Default for GeneratorKind {
-    fn default() -> Self {
-        GeneratorKind::Voronoi
-    }
-}
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]
+#[derive(Default)]
 pub enum GeneratorMode {
+    #[default]
     Distance, // F1
     Borders,  // F2 - F1
     Cells,    // Cell ID color
 }
 
-impl Default for GeneratorMode {
-    fn default() -> Self {
-        GeneratorMode::Distance
-    }
-}
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]
+#[derive(Default)]
 pub enum DistanceMetric {
+    #[default]
     Euclidean,
     Manhattan,
 }
 
-impl Default for DistanceMetric {
-    fn default() -> Self {
-        DistanceMetric::Euclidean
-    }
-}
 
 fn default_gen_scale() -> f32 {
     8.0

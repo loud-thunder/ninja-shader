@@ -201,6 +201,7 @@ pub struct VideoEncoder {
 }
 
 impl VideoEncoder {
+    #[allow(clippy::too_many_arguments)]
     pub fn spawn(
         original_video: Option<&Path>,
         output_path: &Path,

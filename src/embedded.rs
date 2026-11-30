@@ -56,7 +56,7 @@ pub fn get_embedded_shader_manifest(name: &str) -> Option<ShaderManifest> {
 pub fn list_embedded_shaders() -> Vec<ShaderManifest> {
     let mut manifests = Vec::new();
     for entry in EMBEDDED_SHADERS.files() {
-        if entry.path().extension().map_or(false, |ext| ext == "toml") {
+        if entry.path().extension().is_some_and(|ext| ext == "toml") {
             let stem = entry.path().file_stem().unwrap_or_default().to_string_lossy();
             if let Some(m) = get_embedded_shader_manifest(&stem) {
                 manifests.push(m);
@@ -90,7 +90,7 @@ pub fn get_embedded_pipeline(name_or_path: &str) -> Option<PipelineConfig> {
 
     // Try finding by config name or filename
     for file in EMBEDDED_PIPELINES.files() {
-        if file.path().extension().map_or(false, |ext| ext == "toml") {
+        if file.path().extension().is_some_and(|ext| ext == "toml") {
             let stem = file.path().file_stem().unwrap_or_default().to_string_lossy();
             if stem == clean {
                 if let Some(content) = file.contents_utf8() {
@@ -110,7 +110,7 @@ pub fn get_embedded_pipeline(name_or_path: &str) -> Option<PipelineConfig> {
 pub fn list_embedded_pipelines() -> Vec<PipelineConfig> {
     let mut pipelines = Vec::new();
     for file in EMBEDDED_PIPELINES.files() {
-        if file.path().extension().map_or(false, |ext| ext == "toml") {
+        if file.path().extension().is_some_and(|ext| ext == "toml") {
             if let Some(content) = file.contents_utf8() {
                 let virtual_path = PathBuf::from(format!("embedded://pipelines/{}", file.path().to_string_lossy()));
                 if let Ok(cfg) = PipelineConfig::load_from_str(content, virtual_path) {
@@ -119,7 +119,7 @@ pub fn list_embedded_pipelines() -> Vec<PipelineConfig> {
             }
         }
     }
-    pipelines.sort_by(|a, b| a.name.to_lowercase().cmp(&b.name.to_lowercase()));
+    pipelines.sort_by_key(|a| a.name.to_lowercase());
     pipelines
 }
 

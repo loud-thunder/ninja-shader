@@ -234,7 +234,7 @@ impl ShaderManifest {
             // Align offset
             let padding = (align - (offset % align)) % align;
             if padding > 0 {
-                buffer.extend(std::iter::repeat(0u8).take(padding));
+                buffer.extend(std::iter::repeat_n(0u8, padding));
                 offset += padding;
             }
 
@@ -284,7 +284,7 @@ impl ShaderManifest {
         // Align struct total size to 16-byte boundary
         let struct_padding = (16 - (buffer.len() % 16)) % 16;
         if struct_padding > 0 {
-            buffer.extend(std::iter::repeat(0u8).take(struct_padding));
+            buffer.extend(std::iter::repeat_n(0u8, struct_padding));
         }
 
         Ok(buffer)

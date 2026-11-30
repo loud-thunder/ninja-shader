@@ -574,7 +574,7 @@ fn scan_pipelines(dir: &Path) -> Vec<PipelineItem> {
         if let Ok(entries) = std::fs::read_dir(dir) {
             for entry in entries.flatten() {
                 let path = entry.path();
-                if path.extension().map_or(false, |ext| ext == "toml") {
+                if path.extension().is_some_and(|ext| ext == "toml") {
                     let filename = path
                         .file_name()
                         .unwrap_or_default()
@@ -619,10 +619,11 @@ fn scan_pipelines(dir: &Path) -> Vec<PipelineItem> {
         }
     }
 
-    items.sort_by(|a, b| a.name.to_lowercase().cmp(&b.name.to_lowercase()));
+    items.sort_by_key(|a| a.name.to_lowercase());
     items
 }
 
+#[allow(clippy::too_many_arguments)]
 fn run_render_worker(
     input_path: PathBuf,
     output_path: PathBuf,
@@ -1201,8 +1202,7 @@ impl GuiApp {
 
                                             let is_selected = self
                                                 .selected_pipeline_path
-                                                .as_ref()
-                                                .map_or(false, |p| p == &item.path);
+                                                .as_ref() == Some(&item.path);
 
                                             let text = format!("{} ({} passes)", item.name, item.passes_count);
                                             let resp = ui.selectable_label(is_selected, text);

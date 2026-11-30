@@ -174,7 +174,7 @@ impl PreviewApp {
             let timestamp = chrono_timestamp();
             let out_name = format!("screenshot_{}.png", timestamp);
             let mut rgba = Vec::new();
-            if let Ok(_) = engine.readback_frame(&engine.ping_texture, &mut rgba) {
+            if engine.readback_frame(&engine.ping_texture, &mut rgba).is_ok() {
                 if let Some(img) = image::RgbaImage::from_raw(self.render_width, self.render_height, rgba) {
                     if img.save(&out_name).is_ok() {
                         println!("\x1b[32m[ninja-shader] Saved screenshot to {}\x1b[0m", out_name);

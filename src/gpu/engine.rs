@@ -97,6 +97,7 @@ impl GpuEngine {
         Self::init_with_device(instance, adapter, device, queue, width, height, pipeline_config, shader_dirs)
     }
 
+    #[allow(clippy::too_many_arguments)]
     pub fn init_with_device(
         instance: wgpu::Instance,
         adapter: wgpu::Adapter,
@@ -152,7 +153,7 @@ impl GpuEngine {
         // Readback buffer setup
         let unpadded_bytes_per_row = width * 4;
         let align = wgpu::COPY_BYTES_PER_ROW_ALIGNMENT;
-        let padded_bytes_per_row = ((unpadded_bytes_per_row + align - 1) / align) * align;
+        let padded_bytes_per_row = unpadded_bytes_per_row.div_ceil(align) * align;
         let readback_size = (padded_bytes_per_row * height) as wgpu::BufferAddress;
 
         let readback_buffer = device.create_buffer(&wgpu::BufferDescriptor {
@@ -768,7 +769,7 @@ impl GpuEngine {
 pub fn resolve_shader_manifest(name: &str, search_dirs: &[PathBuf]) -> Result<ShaderManifest> {
     // 1. Direct path check
     let direct_path = Path::new(name);
-    if direct_path.exists() && direct_path.extension().map_or(false, |ext| ext == "toml") {
+    if direct_path.exists() && direct_path.extension().is_some_and(|ext| ext == "toml") {
         return ShaderManifest::load_from_file(direct_path);
     }
 

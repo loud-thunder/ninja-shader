@@ -213,7 +213,7 @@ fn handle_list(shaders_dir: &Path) -> Result<()> {
         for entry in std::fs::read_dir(dir)? {
             let entry = entry?;
             let path = entry.path();
-            if path.extension().map_or(false, |e| e == "toml") {
+            if path.extension().is_some_and(|e| e == "toml") {
                 if let Ok(manifest) = ShaderManifest::load_from_file(&path) {
                     manifests.push(manifest);
                 }
@@ -372,7 +372,7 @@ fn handle_validate(args: ValidateArgs, shaders_dir: &Path) -> Result<()> {
         };
 
         // Check params
-        for (k, _) in &pass.params {
+        for k in pass.params.keys() {
             if !manifest.params.iter().any(|p| &p.name == k) {
                 println!("\x1b[33m[WARNING: unknown param '{}']\x1b[0m", k);
             }
