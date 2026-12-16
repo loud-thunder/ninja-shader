@@ -110,7 +110,7 @@ pub struct GuiApp {
 
     // Render configuration
     render_scale: f32,
-    render_crf: u32,
+    render_compression: crate::video::CompressionLevel,
     active_render: Option<ActiveRenderTask>,
     last_render_result: Option<Result<PathBuf, String>>,
 
@@ -197,7 +197,7 @@ impl GuiApp {
             render_height: 360,
             preview_scale: args.scale.unwrap_or(1.0),
             render_scale: 1.0,
-            render_crf: 18,
+            render_compression: crate::video::CompressionLevel::Medium,
             active_render: None,
             last_render_result: None,
             egui_ctx: egui::Context::default(),
@@ -453,7 +453,7 @@ impl GuiApp {
         let output_path = self.output_dir.join(&self.output_filename);
         let shader_dirs = self.shaders_dirs.clone();
         let scale = self.render_scale;
-        let crf = self.render_crf;
+        let compression = self.render_compression;
         let cancel_flag = Arc::new(AtomicBool::new(false));
         let cancel_worker = cancel_flag.clone();
 
@@ -469,7 +469,7 @@ impl GuiApp {
                 pipeline_config,
                 shader_dirs,
                 scale,
-                crf,
+                compression,
                 meta,
                 cancel_worker,
                 tx,
@@ -630,7 +630,7 @@ fn run_render_worker(
     pipeline: PipelineConfig,
     shader_dirs: Vec<PathBuf>,
     scale: f32,
-    crf: u32,
+    compression: crate::video::CompressionLevel,
     meta_opt: Option<VideoMetadata>,
     cancel_flag: Arc<AtomicBool>,
     tx: Sender<RenderProgressMsg>,
@@ -659,19 +659,29 @@ fn run_render_worker(
             target_width,
             target_height,
             meta.fps,
-            crf,
+            compression,
+            None,
             &pipeline.settings.preset,
             pipeline.settings.copy_audio,
         )?;
 
+        let (enc_tx, enc_rx) = std::sync::mpsc::sync_channel::<Vec<u8>>(4);
+        let encoder_handle = std::thread::spawn(move || -> Result<()> {
+            while let Ok(buf) = enc_rx.recv() {
+                encoder.write_frame(&buf)?;
+            }
+            encoder.finish()
+        });
+
         let mut frame_buf = Vec::new();
-        let mut readback_buf = Vec::new();
         let mut current_frame = 0u32;
         let start_time = Instant::now();
         let mut last_report = Instant::now();
 
         while decoder.read_frame(&mut frame_buf)? {
             if cancel_flag.load(Ordering::Relaxed) {
+                drop(enc_tx);
+                let _ = encoder_handle.join();
                 let _ = tx.send(RenderProgressMsg::Cancelled);
                 let _ = std::fs::remove_file(&output_path);
                 return Ok(());
@@ -680,16 +690,24 @@ fn run_render_worker(
             engine.upload_source_frame(&frame_buf);
             engine.update_globals(current_frame, meta.fps);
 
+            let slot = (current_frame as usize) % 2;
             let mut cmd_encoder = engine
                 .device
                 .create_command_encoder(&wgpu::CommandEncoderDescriptor {
                     label: Some("worker_render_encoder"),
                 });
             let final_tex = engine.render_frame(&mut cmd_encoder);
+            engine.record_readback(&mut cmd_encoder, final_tex, slot);
             engine.queue.submit(Some(cmd_encoder.finish()));
 
-            engine.readback_frame(final_tex, &mut readback_buf)?;
-            encoder.write_frame(&readback_buf)?;
+            if current_frame > 0 {
+                let prev_slot = ((current_frame - 1) as usize) % 2;
+                let mut out_rgba = Vec::new();
+                engine.map_and_copy_readback(prev_slot, &mut out_rgba)?;
+                if enc_tx.send(out_rgba).is_err() {
+                    break;
+                }
+            }
 
             current_frame += 1;
 
@@ -705,7 +723,17 @@ fn run_render_worker(
             }
         }
 
-        encoder.finish()?;
+        if current_frame > 0 {
+            let last_slot = ((current_frame - 1) as usize) % 2;
+            let mut out_rgba = Vec::new();
+            engine.map_and_copy_readback(last_slot, &mut out_rgba)?;
+            let _ = enc_tx.send(out_rgba);
+        }
+        drop(enc_tx);
+
+        encoder_handle
+            .join()
+            .map_err(|_| anyhow::anyhow!("Encoder thread panicked"))??;
         let total_duration = start_time.elapsed().as_secs_f32();
         let _ = tx.send(RenderProgressMsg::Completed {
             frames: current_frame,
@@ -1082,6 +1110,7 @@ impl GuiApp {
         let mut trigger_cancel_render = false;
         let mut trigger_restart = false;
 
+        let mut preview_scale_changed = false;
         let egui_output = self.egui_ctx.run(raw_input, |ctx| {
             // Theme settings
             let mut visuals = egui::Visuals::dark();
@@ -1575,13 +1604,25 @@ impl GuiApp {
                                 .default_open(true)
                                 .show(ui, |ui| {
                                     ui.horizontal(|ui| {
+                                        ui.label("Preview Scale:");
+                                        for (label, val) in [("100%", 1.0_f32), ("75%", 0.75_f32), ("50%", 0.5_f32)] {
+                                            if ui.selectable_label((self.preview_scale - val).abs() < 0.01, label).clicked() {
+                                                self.preview_scale = val;
+                                                preview_scale_changed = true;
+                                            }
+                                        }
+                                    });
+
+                                    ui.horizontal(|ui| {
                                         ui.label("Scale:");
                                         ui.add(egui::Slider::new(&mut self.render_scale, 0.25..=2.0).step_by(0.25));
                                     });
 
                                     ui.horizontal(|ui| {
-                                        ui.label("CRF (Quality):");
-                                        ui.add(egui::Slider::new(&mut self.render_crf, 0..=51));
+                                        ui.label("Compression:");
+                                        ui.selectable_value(&mut self.render_compression, crate::video::CompressionLevel::Low, "Low");
+                                        ui.selectable_value(&mut self.render_compression, crate::video::CompressionLevel::Medium, "Medium");
+                                        ui.selectable_value(&mut self.render_compression, crate::video::CompressionLevel::High, "High");
                                     });
 
                                     ui.add_space(6.0);
@@ -1611,7 +1652,7 @@ impl GuiApp {
                                         });
                                     } else {
                                         let btn = ui.add_sized(
-                                            [ui.available_width(), 32.0],
+                                            [(ui.available_width() - 14.0).max(100.0), 32.0],
                                             egui::Button::new(
                                                 egui::RichText::new("🚀 Render Full Video")
                                                     .strong()
@@ -1810,6 +1851,11 @@ impl GuiApp {
             None => return,
         };
         egui_winit_state.handle_platform_output(&window, egui_output.platform_output);
+        if preview_scale_changed {
+            if let Some(path) = self.input_video_path.clone() {
+                self.set_input_video(path);
+            }
+        }
 
         let tris = self
             .egui_ctx

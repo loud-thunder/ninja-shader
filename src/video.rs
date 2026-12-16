@@ -195,6 +195,75 @@ impl Drop for VideoDecoder {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, clap::ValueEnum)]
+pub enum CompressionLevel {
+    /// Highest quality, larger files (libx264 CRF 18 / VideoToolbox q:v 75)
+    Low,
+    /// Balanced quality and file size (libx264 CRF 23 / VideoToolbox q:v 65)
+    #[default]
+    Medium,
+    /// Smallest files, more compression (libx264 CRF 28 / VideoToolbox q:v 50)
+    High,
+}
+
+impl CompressionLevel {
+    pub fn crf(self) -> u32 {
+        match self {
+            CompressionLevel::Low => 18,
+            CompressionLevel::Medium => 23,
+            CompressionLevel::High => 28,
+        }
+    }
+
+    pub fn videotoolbox_q(self) -> u32 {
+        match self {
+            CompressionLevel::Low => 75,
+            CompressionLevel::Medium => 65,
+            CompressionLevel::High => 50,
+        }
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            CompressionLevel::Low => "Low (High Quality)",
+            CompressionLevel::Medium => "Medium (Balanced)",
+            CompressionLevel::High => "High (Smallest File)",
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum H264Encoder {
+    VideoToolbox,
+    Nvenc,
+    Vaapi,
+    Libx264,
+}
+
+static DETECTED_ENCODER: std::sync::OnceLock<H264Encoder> = std::sync::OnceLock::new();
+
+fn detect_h264_encoder() -> H264Encoder {
+    *DETECTED_ENCODER.get_or_init(|| {
+        let Ok(output) = Command::new("ffmpeg")
+            .args(["-hide_banner", "-encoders"])
+            .output()
+        else {
+            return H264Encoder::Libx264;
+        };
+        let stdout = String::from_utf8_lossy(&output.stdout);
+        if cfg!(target_os = "macos") && stdout.contains("h264_videotoolbox") {
+            return H264Encoder::VideoToolbox;
+        }
+        if stdout.contains("h264_nvenc") {
+            return H264Encoder::Nvenc;
+        }
+        if stdout.contains("h264_vaapi") {
+            return H264Encoder::Vaapi;
+        }
+        H264Encoder::Libx264
+    })
+}
+
 pub struct VideoEncoder {
     child: Child,
     stdin: ChildStdin,
@@ -208,7 +277,8 @@ impl VideoEncoder {
         width: u32,
         height: u32,
         fps: f32,
-        crf: u32,
+        compression: CompressionLevel,
+        crf_override: Option<u32>,
         preset: &str,
         copy_audio: bool,
     ) -> Result<Self> {
@@ -250,17 +320,70 @@ impl VideoEncoder {
             cmd.args(["-map", "0:v:0"]);
         }
 
-        cmd.args([
-            "-c:v",
-            "libx264",
-            "-pix_fmt",
-            "yuv420p",
-            "-crf",
-            &crf.to_string(),
-            "-preset",
-            preset,
-            "-shortest",
-        ]);
+        if let Some(crf) = crf_override {
+            cmd.args([
+                "-c:v",
+                "libx264",
+                "-pix_fmt",
+                "yuv420p",
+                "-crf",
+                &crf.to_string(),
+                "-preset",
+                preset,
+                "-shortest",
+            ]);
+        } else {
+            match detect_h264_encoder() {
+                H264Encoder::VideoToolbox => {
+                    cmd.args([
+                        "-c:v",
+                        "h264_videotoolbox",
+                        "-pix_fmt",
+                        "yuv420p",
+                        "-q:v",
+                        &compression.videotoolbox_q().to_string(),
+                        "-shortest",
+                    ]);
+                }
+                H264Encoder::Nvenc => {
+                    cmd.args([
+                        "-c:v",
+                        "h264_nvenc",
+                        "-pix_fmt",
+                        "yuv420p",
+                        "-cq",
+                        &compression.crf().to_string(),
+                        "-preset",
+                        "p4",
+                        "-shortest",
+                    ]);
+                }
+                H264Encoder::Vaapi => {
+                    cmd.args([
+                        "-c:v",
+                        "h264_vaapi",
+                        "-pix_fmt",
+                        "yuv420p",
+                        "-qp",
+                        &compression.crf().to_string(),
+                        "-shortest",
+                    ]);
+                }
+                H264Encoder::Libx264 => {
+                    cmd.args([
+                        "-c:v",
+                        "libx264",
+                        "-pix_fmt",
+                        "yuv420p",
+                        "-crf",
+                        &compression.crf().to_string(),
+                        "-preset",
+                        preset,
+                        "-shortest",
+                    ]);
+                }
+            }
+        }
 
         cmd.arg(output_path);
 

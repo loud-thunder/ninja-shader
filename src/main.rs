@@ -51,7 +51,6 @@ fn handle_render(args: RenderArgs, shaders_dir: &Path) -> Result<()> {
     let target_width = ((meta.width as f32 * scale).round() as u32).max(2) & !1;
     let target_height = ((meta.height as f32 * scale).round() as u32).max(2) & !1;
 
-    let crf = args.crf.unwrap_or(pipeline.settings.crf);
     let preset = &pipeline.settings.preset;
     let copy_audio = pipeline.settings.copy_audio;
 
@@ -132,10 +131,19 @@ fn handle_render(args: RenderArgs, shaders_dir: &Path) -> Result<()> {
         target_width,
         target_height,
         meta.fps,
-        crf,
+        args.compression,
+        args.crf,
         preset,
         copy_audio,
     )?;
+
+    let (tx, rx) = std::sync::mpsc::sync_channel::<Vec<u8>>(4);
+    let encoder_handle = std::thread::spawn(move || -> Result<()> {
+        while let Ok(buf) = rx.recv() {
+            encoder.write_frame(&buf)?;
+        }
+        encoder.finish()
+    });
 
     let total_frames_estimate = if let Some(dur) = args.duration {
         (dur * meta.fps).round() as u64
@@ -151,28 +159,46 @@ fn handle_render(args: RenderArgs, shaders_dir: &Path) -> Result<()> {
     );
 
     let mut frame_buf = Vec::new();
-    let mut readback_buf = Vec::new();
     let mut current_frame = 0u32;
 
     while decoder.read_frame(&mut frame_buf)? {
         engine.upload_source_frame(&frame_buf);
         engine.update_globals(current_frame, meta.fps);
 
+        let slot = (current_frame as usize) % 2;
         let mut cmd_encoder = engine.device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
             label: Some("video_render_encoder"),
         });
         let final_tex = engine.render_frame(&mut cmd_encoder);
+        engine.record_readback(&mut cmd_encoder, final_tex, slot);
         engine.queue.submit(Some(cmd_encoder.finish()));
 
-        engine.readback_frame(final_tex, &mut readback_buf)?;
-        encoder.write_frame(&readback_buf)?;
+        if current_frame > 0 {
+            let prev_slot = ((current_frame - 1) as usize) % 2;
+            let mut out_rgba = Vec::new();
+            engine.map_and_copy_readback(prev_slot, &mut out_rgba)?;
+            if tx.send(out_rgba).is_err() {
+                break;
+            }
+        }
 
         current_frame += 1;
         pb.inc(1);
     }
 
+    if current_frame > 0 {
+        let last_slot = ((current_frame - 1) as usize) % 2;
+        let mut out_rgba = Vec::new();
+        engine.map_and_copy_readback(last_slot, &mut out_rgba)?;
+        let _ = tx.send(out_rgba);
+    }
+    drop(tx);
+
+    encoder_handle
+        .join()
+        .map_err(|_| anyhow::anyhow!("Encoder thread panicked"))??;
+
     pb.finish_with_message("Processing complete");
-    encoder.finish()?;
 
     println!("\x1b[1;32m✓ Successfully rendered {} frames to {:?}\x1b[0m", current_frame, output_path);
     Ok(())
