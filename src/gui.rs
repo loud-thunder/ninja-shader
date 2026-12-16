@@ -1127,7 +1127,7 @@ impl GuiApp {
                         .auto_shrink([false; 2])
                         .show(ui, |ui| {
                             ui.add_space(8.0);
-                            ui.heading("🥷 ninja-shader studio");
+                            ui.heading("✨ ninja-shader studio");
                             ui.label(
                                 egui::RichText::new("GPU Video Shader Pipeline & Preview")
                                     .small()
@@ -1254,7 +1254,7 @@ impl GuiApp {
                             // Section 3: Live Shader Parameters
                             if let Some(ref mut config) = self.active_pipeline_config {
                                 egui::CollapsingHeader::new(
-                                    egui::RichText::new(format!("🎛 Shader Passes ({})", config.passes.len()))
+                                    egui::RichText::new(format!("🔧 Shader Passes ({})", config.passes.len()))
                                         .strong(),
                                 )
                                 .default_open(true)
