@@ -3,7 +3,7 @@
 [![Rust 1.80+](https://img.shields.io/badge/Rust-1.80+-orange.svg?logo=rust&logoColor=white)](https://www.rust-lang.org/)
 [![wgpu 24](https://img.shields.io/badge/wgpu-v24-blue.svg?logo=webgpu&logoColor=white)](https://wgpu.rs/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![Release: v1.1.1](https://img.shields.io/badge/release-v1.1.1-blueviolet.svg)](https://github.com/loud-thunder/ninja-shader/releases)
+[![Release: v1.2.0](https://img.shields.io/badge/release-v1.2.0-blueviolet.svg)](https://github.com/loud-thunder/ninja-shader/releases)
 [![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-lightgrey.svg)](#installation--requirements)
 [![Shaders](https://img.shields.io/badge/shaders-WGSL%20%7C%20GLSL-red.svg)](#shader-library-contract-abi)
 
@@ -96,7 +96,7 @@ Download the standalone release binary directly into `~/.local/bin` and make it 
 
 ```bash
 mkdir -p ~/.local/bin && \
-curl -fsSL https://github.com/loud-thunder/ninja-shader/releases/download/v1.1.1/ninja-shader -o ~/.local/bin/ninja-shader && \
+curl -fsSL https://github.com/loud-thunder/ninja-shader/releases/download/v1.2.0/ninja-shader -o ~/.local/bin/ninja-shader && \
 chmod +x ~/.local/bin/ninja-shader
 ```
 
@@ -113,11 +113,26 @@ source ~/.zshrc
 ```
 
 #### macOS Gatekeeper Note
-If macOS blocks execution because the standalone binary is unnotarized, clear the quarantine attribute:
+The standalone binary is unnotarized, so macOS may block it on first run (the shell reports `terminated by signal SIGKILL (Forced quit)`). Diagnose with:
 
 ```bash
+xattr -l ~/.local/bin/ninja-shader
+```
+
+On macOS 15+ (Sequoia) the blocking attribute is `com.apple.provenance` — `com.apple.quarantine` is usually absent entirely, so removing quarantine alone fails with `No such xattr`. Apply the following in order:
+
+```bash
+# macOS 15+ (Sequoia): provenance replaces quarantine
+xattr -d com.apple.provenance ~/.local/bin/ninja-shader
+
+# If still SIGKILLed, ad-hoc re-sign — this is often the step that actually fixes it:
+codesign -s - --force ~/.local/bin/ninja-shader
+
+# Pre-Sequoia macOS: clear the quarantine attribute
 xattr -d com.apple.quarantine ~/.local/bin/ninja-shader
 ```
+
+Heuristic: if you see SIGKILL **and** `No such xattr: com.apple.quarantine`, you are on macOS 15+ — go straight to the `com.apple.provenance` removal, then the `codesign` re-sign.
 
 ### 3. Building from Source (Alternative)
 
