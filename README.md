@@ -11,6 +11,8 @@
 
 `ninja-shader` is a high-performance creative desktop studio and CLI toolchain for chaining and hot-reloading GPU fragment shaders across video streams in real time. Designed for creative technologists, video editors, and graphics engineers, it bridges low-level hardware rendering pipelines with an interactive, hot-reloading desktop UI and lossless production video export.
 
+![ninja-shader](docs/screenshot.png)
+
 ![Sample Render - Ultimate Cyberpunk Recipe](assets/preview_cyberpunk.png)
 *Sample frame rendered using the 6-pass `ultimate_cyberpunk` recipe (`duotone_cyber` → `neon_edge` → `hologram` → `digital_glitch` → `bloom` → `vignette`).*
 
