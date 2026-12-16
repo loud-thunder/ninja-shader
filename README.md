@@ -13,9 +13,6 @@
 
 ![ninja-shader](docs/screenshot.png)
 
-![Sample Render - Ultimate Cyberpunk Recipe](assets/preview_cyberpunk.png)
-*Sample frame rendered using the 6-pass `ultimate_cyberpunk` recipe (`duotone_cyber` → `neon_edge` → `hologram` → `digital_glitch` → `bloom` → `vignette`).*
-
 ---
 
 ## Key Capabilities
