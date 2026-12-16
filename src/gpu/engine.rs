@@ -37,8 +37,8 @@ pub struct GpuEngine {
     pub prev_frame_texture: wgpu::Texture,
     pub prev_frame_view: wgpu::TextureView,
 
-    // Readback buffer
-    pub readback_buffer: wgpu::Buffer,
+    // Double-buffered readback staging buffers
+    pub readback_buffers: [wgpu::Buffer; 2],
     pub padded_bytes_per_row: u32,
 
     // Global uniform & samplers
@@ -156,12 +156,20 @@ impl GpuEngine {
         let padded_bytes_per_row = unpadded_bytes_per_row.div_ceil(align) * align;
         let readback_size = (padded_bytes_per_row * height) as wgpu::BufferAddress;
 
-        let readback_buffer = device.create_buffer(&wgpu::BufferDescriptor {
-            label: Some("readback_buffer"),
-            size: readback_size,
-            usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
-            mapped_at_creation: false,
-        });
+        let readback_buffers = [
+            device.create_buffer(&wgpu::BufferDescriptor {
+                label: Some("readback_buffer_0"),
+                size: readback_size,
+                usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
+                mapped_at_creation: false,
+            }),
+            device.create_buffer(&wgpu::BufferDescriptor {
+                label: Some("readback_buffer_1"),
+                size: readback_size,
+                usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
+                mapped_at_creation: false,
+            }),
+        ];
 
         // Globals uniform buffer (size of GlobalsUniform = 32 bytes)
         let globals_buffer = device.create_buffer(&wgpu::BufferDescriptor {
@@ -310,7 +318,7 @@ impl GpuEngine {
             pong_view,
             prev_frame_texture,
             prev_frame_view,
-            readback_buffer,
+            readback_buffers,
             padded_bytes_per_row,
             globals_buffer,
             linear_sampler,
@@ -708,12 +716,8 @@ impl GpuEngine {
         final_texture
     }
 
-    /// Read back the rendered frame to CPU memory buffer (packed RGBA8).
-    pub fn readback_frame(&self, final_texture: &wgpu::Texture, out_rgba: &mut Vec<u8>) -> Result<()> {
-        let mut encoder = self.device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
-            label: Some("readback_encoder"),
-        });
-
+    /// Record a texture-to-buffer copy into an existing command encoder for the given ping-pong slot (0 or 1).
+    pub fn record_readback(&self, encoder: &mut wgpu::CommandEncoder, final_texture: &wgpu::Texture, slot: usize) {
         encoder.copy_texture_to_buffer(
             wgpu::TexelCopyTextureInfo {
                 texture: final_texture,
@@ -722,7 +726,7 @@ impl GpuEngine {
                 aspect: wgpu::TextureAspect::All,
             },
             wgpu::TexelCopyBufferInfo {
-                buffer: &self.readback_buffer,
+                buffer: &self.readback_buffers[slot % 2],
                 layout: wgpu::TexelCopyBufferLayout {
                     offset: 0,
                     bytes_per_row: Some(self.padded_bytes_per_row),
@@ -735,13 +739,15 @@ impl GpuEngine {
                 depth_or_array_layers: 1,
             },
         );
+    }
 
-        self.queue.submit(Some(encoder.finish()));
-
-        let slice = self.readback_buffer.slice(..);
+    /// Map the given ping-pong readback buffer and copy packed RGBA8 bytes into `out_rgba`.
+    pub fn map_and_copy_readback(&self, slot: usize, out_rgba: &mut Vec<u8>) -> Result<()> {
+        let buf = &self.readback_buffers[slot % 2];
+        let slice = buf.slice(..);
         let (tx, rx) = std::sync::mpsc::channel();
         slice.map_async(wgpu::MapMode::Read, move |result| {
-            tx.send(result).unwrap();
+            let _ = tx.send(result);
         });
 
         self.device.poll(wgpu::Maintain::Wait);
@@ -750,19 +756,34 @@ impl GpuEngine {
         {
             let mapped_view = slice.get_mapped_range();
             let unpadded_bytes = (self.width * 4) as usize;
-            out_rgba.resize((self.width * self.height * 4) as usize, 0);
+            let total_bytes = unpadded_bytes * (self.height as usize);
+            out_rgba.resize(total_bytes, 0);
 
-            for y in 0..self.height as usize {
-                let src_start = y * (self.padded_bytes_per_row as usize);
-                let src_end = src_start + unpadded_bytes;
-                let dst_start = y * unpadded_bytes;
-                let dst_end = dst_start + unpadded_bytes;
-                out_rgba[dst_start..dst_end].copy_from_slice(&mapped_view[src_start..src_end]);
+            if self.padded_bytes_per_row as usize == unpadded_bytes {
+                out_rgba.copy_from_slice(&mapped_view[..total_bytes]);
+            } else {
+                for y in 0..self.height as usize {
+                    let src_start = y * (self.padded_bytes_per_row as usize);
+                    let src_end = src_start + unpadded_bytes;
+                    let dst_start = y * unpadded_bytes;
+                    let dst_end = dst_start + unpadded_bytes;
+                    out_rgba[dst_start..dst_end].copy_from_slice(&mapped_view[src_start..src_end]);
+                }
             }
         }
 
-        self.readback_buffer.unmap();
+        buf.unmap();
         Ok(())
+    }
+
+    /// Read back the rendered frame to CPU memory buffer (packed RGBA8).
+    pub fn readback_frame(&self, final_texture: &wgpu::Texture, out_rgba: &mut Vec<u8>) -> Result<()> {
+        let mut encoder = self.device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
+            label: Some("readback_encoder"),
+        });
+        self.record_readback(&mut encoder, final_texture, 0);
+        self.queue.submit(Some(encoder.finish()));
+        self.map_and_copy_readback(0, out_rgba)
     }
 }
 

@@ -70,9 +70,13 @@ pub struct RenderArgs {
     #[arg(long)]
     pub scale: Option<f32>,
 
-    /// H.264 CRF quality factor (0-51, default 18)
+    /// H.264 CRF quality factor override (0-51, forces libx264)
     #[arg(long)]
     pub crf: Option<u32>,
+
+    /// Automatic H.264 compression level (low, medium, high)
+    #[arg(long, value_enum, default_value_t = crate::video::CompressionLevel::Medium)]
+    pub compression: crate::video::CompressionLevel,
 }
 
 #[derive(Args, Debug)]
