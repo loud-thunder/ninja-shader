@@ -1652,7 +1652,7 @@ impl GuiApp {
                                         });
                                     } else {
                                         let btn = ui.add_sized(
-                                            [ui.available_width(), 32.0],
+                                            [(ui.available_width() - 14.0).max(100.0), 32.0],
                                             egui::Button::new(
                                                 egui::RichText::new("🚀 Render Full Video")
                                                     .strong()
