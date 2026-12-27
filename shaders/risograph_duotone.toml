@@ -1,0 +1,33 @@
+name = "risograph_duotone"
+description = "Misregistered 2-ink soy-print screen with speckled grain and warm paper tone"
+author = "ninja-shader"
+language = "wgsl"
+source = "risograph_duotone.wgsl"
+
+[[params]]
+name = "ink_a"
+type = "color"
+default = [0.95, 0.24, 0.30, 1.0]
+description = "Primary fluorescent ink color"
+
+[[params]]
+name = "ink_b"
+type = "color"
+default = [0.10, 0.32, 0.85, 1.0]
+description = "Secondary offset ink color"
+
+[[params]]
+name = "misregister"
+type = "float"
+default = 0.004
+min = 0.0
+max = 0.02
+description = "Plate registration offset in UV units"
+
+[[params]]
+name = "grain"
+type = "float"
+default = 0.22
+min = 0.0
+max = 0.6
+description = "Soy-ink speckled texture amount"

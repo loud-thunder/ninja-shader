@@ -1,0 +1,32 @@
+name = "droste_infinite_spiral"
+description = "Recursive log-polar vortex spiral with chromatic edge split and soft bloom"
+input = "test_input.mp4"
+output = "output_droste_infinite_spiral.mp4"
+
+[settings]
+scale = 1.0
+crf = 18
+preset = "medium"
+copy_audio = true
+
+[[passes]]
+shader = "droste_spiral"
+enabled = true
+[passes.params]
+twist = 0.55
+zoom_speed = 0.45
+mix_amount = 0.82
+
+[[passes]]
+shader = "chromatic_aberration"
+enabled = true
+[passes.params]
+amount = 0.005
+
+[[passes]]
+shader = "bloom"
+enabled = true
+[passes.params]
+threshold = 0.62
+intensity = 0.65
+radius = 3.2

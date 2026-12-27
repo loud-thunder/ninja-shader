@@ -1,0 +1,29 @@
+name = "stained_glass"
+description = "Procedural Voronoi leaded stained-glass tiling with darkened bevel edges"
+author = "ninja-shader"
+language = "wgsl"
+source = "stained_glass.wgsl"
+
+[[params]]
+name = "cell_scale"
+type = "float"
+default = 28.0
+min = 6.0
+max = 80.0
+description = "Number of stained-glass cells across the frame"
+
+[[params]]
+name = "lead_width"
+type = "float"
+default = 0.09
+min = 0.01
+max = 0.25
+description = "Thickness of dark lead lines between panes"
+
+[[params]]
+name = "saturation"
+type = "float"
+default = 1.35
+min = 0.5
+max = 2.0
+description = "Glass pane color vibrancy"

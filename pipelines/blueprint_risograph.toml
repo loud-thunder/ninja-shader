@@ -1,0 +1,41 @@
+name = "blueprint_risograph"
+description = "Architectural cyanotype risograph print with crisp edge lines and speckled grain"
+input = "test_input.mp4"
+output = "output_blueprint_risograph.mp4"
+
+[settings]
+scale = 1.0
+crf = 18
+preset = "medium"
+copy_audio = true
+
+[[passes]]
+shader = "risograph_duotone"
+enabled = true
+[passes.params]
+ink_a = [0.08, 0.28, 0.72, 1.0]
+ink_b = [0.18, 0.62, 0.92, 1.0]
+misregister = 0.003
+grain = 0.18
+
+[[passes]]
+shader = "neon_edge"
+enabled = true
+[passes.params]
+threshold = 0.22
+intensity = 0.45
+
+[[passes]]
+shader = "texture_overlay"
+enabled = true
+[passes.params]
+opacity = 0.15
+uv_scale = 2.0
+[passes.textures.overlay_tex]
+generator = "noise"
+seed = 404
+scale = 14.0
+octaves = 3
+persistence = 0.5
+lacunarity = 2.0
+animate = false

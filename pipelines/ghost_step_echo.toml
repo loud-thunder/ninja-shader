@@ -1,0 +1,32 @@
+name = "ghost_step_echo"
+description = "Dreamy trailing ghost echoes with chromatic split and anamorphic streak highlights"
+input = "test_input.mp4"
+output = "output_ghost_step_echo.mp4"
+
+[settings]
+scale = 1.0
+crf = 18
+preset = "medium"
+copy_audio = true
+
+[[passes]]
+shader = "dream_shutter_drag"
+enabled = true
+[passes.params]
+feedback = 0.82
+drift_x = -0.002
+drift_y = 0.001
+
+[[passes]]
+shader = "chromatic_aberration"
+enabled = true
+[passes.params]
+amount = 0.005
+
+[[passes]]
+shader = "anamorphic_flare"
+enabled = true
+[passes.params]
+threshold = 0.64
+intensity = 0.72
+spread = 15.0

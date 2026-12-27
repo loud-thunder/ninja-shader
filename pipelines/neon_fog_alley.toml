@@ -1,0 +1,42 @@
+name = "neon_fog_alley"
+description = "Dense rain-soaked urban fog glowing with anamorphic streaks and vibrant bloom"
+input = "test_input.mp4"
+output = "output_neon_fog_alley.mp4"
+
+[settings]
+scale = 1.0
+crf = 18
+preset = "medium"
+copy_audio = true
+
+[[passes]]
+shader = "atmospheric_fog"
+enabled = true
+[passes.params]
+density = 0.36
+speed = 0.28
+fog_color = [0.22, 0.24, 0.36, 1.0]
+
+[[passes]]
+shader = "anamorphic_flare"
+enabled = true
+[passes.params]
+threshold = 0.56
+intensity = 0.90
+spread = 17.0
+
+[[passes]]
+shader = "bloom"
+enabled = true
+[passes.params]
+threshold = 0.58
+intensity = 0.72
+radius = 3.6
+
+[[passes]]
+shader = "rain_on_glass"
+enabled = true
+[passes.params]
+intensity = 0.45
+density = 22.0
+speed = 1.2

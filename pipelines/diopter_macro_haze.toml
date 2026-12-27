@@ -1,0 +1,34 @@
+name = "diopter_macro_haze"
+description = "Close-up split-diopter edge blur with subtle horizontal flare and soft bloom"
+input = "test_input.mp4"
+output = "output_diopter_macro_haze.mp4"
+
+[settings]
+scale = 1.0
+crf = 18
+preset = "medium"
+copy_audio = true
+
+[[passes]]
+shader = "vignette_optical_blur"
+enabled = true
+[passes.params]
+blur_amount = 9.5
+swirl = 0.22
+inner_radius = 0.30
+
+[[passes]]
+shader = "anamorphic_flare"
+enabled = true
+[passes.params]
+threshold = 0.65
+intensity = 0.60
+spread = 14.0
+
+[[passes]]
+shader = "bloom"
+enabled = true
+[passes.params]
+threshold = 0.68
+intensity = 0.50
+radius = 3.2

@@ -1,0 +1,40 @@
+name = "storm_window_noir"
+description = "Stark monochrome rain-streaked window with gritty bleach bypass contrast"
+input = "test_input.mp4"
+output = "output_storm_window_noir.mp4"
+
+[settings]
+scale = 1.0
+crf = 18
+preset = "medium"
+copy_audio = true
+
+[[passes]]
+shader = "rain_on_glass"
+enabled = true
+[passes.params]
+intensity = 0.88
+density = 24.0
+speed = 1.4
+
+[[passes]]
+shader = "bleach_bypass"
+enabled = true
+[passes.params]
+strength = 0.75
+contrast = 1.38
+saturation = 0.0
+
+[[passes]]
+shader = "grayscale"
+enabled = true
+[passes.params]
+strength = 1.0
+
+[[passes]]
+shader = "vignette"
+enabled = true
+[passes.params]
+intensity = 0.88
+radius = 0.68
+softness = 0.52

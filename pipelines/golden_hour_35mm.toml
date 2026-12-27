@@ -1,0 +1,41 @@
+name = "golden_hour_35mm"
+description = "Sun-drenched 35mm golden hour film with warm split tones, organic light leak, and halation"
+input = "test_input.mp4"
+output = "output_golden_hour_35mm.mp4"
+
+[settings]
+scale = 1.0
+crf = 18
+preset = "medium"
+copy_audio = true
+
+[[passes]]
+shader = "split_tone"
+enabled = true
+[passes.params]
+shadow_tint = [0.18, 0.10, 0.06, 1.0]
+highlight_tint = [1.0, 0.82, 0.45, 1.0]
+balance = 0.2
+strength = 0.6
+
+[[passes]]
+shader = "light_leak"
+enabled = true
+[passes.params]
+intensity = 0.42
+speed = 0.45
+
+[[passes]]
+shader = "halation"
+enabled = true
+[passes.params]
+intensity = 0.5
+threshold = 0.62
+radius = 3.2
+
+[[passes]]
+shader = "film_grain"
+enabled = true
+[passes.params]
+intensity = 0.06
+size = 1.1

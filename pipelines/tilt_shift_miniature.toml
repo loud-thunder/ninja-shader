@@ -1,0 +1,36 @@
+name = "tilt_shift_miniature"
+description = "Toy-model selective focus band with warm sunny bloom and gentle split toning"
+input = "test_input.mp4"
+output = "output_tilt_shift_miniature.mp4"
+
+[settings]
+scale = 1.0
+crf = 18
+preset = "medium"
+copy_audio = true
+
+[[passes]]
+shader = "tilt_shift"
+enabled = true
+[passes.params]
+focus_pos = 0.52
+focus_width = 0.20
+blur_radius = 6.0
+saturation_boost = 1.25
+
+[[passes]]
+shader = "bloom"
+enabled = true
+[passes.params]
+threshold = 0.68
+intensity = 0.45
+radius = 2.8
+
+[[passes]]
+shader = "split_tone"
+enabled = true
+[passes.params]
+shadow_tint = [0.10, 0.16, 0.26, 1.0]
+highlight_tint = [1.0, 0.92, 0.72, 1.0]
+balance = 0.05
+strength = 0.35

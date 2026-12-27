@@ -1,0 +1,32 @@
+name = "action_cam_speed_tunnel"
+description = "Wide fisheye lens distortion combined with radial speed blur and gritty contrast"
+input = "test_input.mp4"
+output = "output_action_cam_speed_tunnel.mp4"
+
+[settings]
+scale = 1.0
+crf = 18
+preset = "medium"
+copy_audio = true
+
+[[passes]]
+shader = "fisheye_lens"
+enabled = true
+[passes.params]
+strength = 0.35
+
+[[passes]]
+shader = "radial_zoom_blur"
+enabled = true
+[passes.params]
+strength = 0.09
+center_x = 0.5
+center_y = 0.5
+
+[[passes]]
+shader = "bleach_bypass"
+enabled = true
+[passes.params]
+strength = 0.55
+contrast = 1.30
+saturation = 0.70

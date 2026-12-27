@@ -1,0 +1,35 @@
+name = "underwater_caustic_pool"
+description = "Shimmering cyan caustic light web dancing over gentle underwater ripple distortion"
+input = "test_input.mp4"
+output = "output_underwater_caustic_pool.mp4"
+
+[settings]
+scale = 1.0
+crf = 18
+preset = "medium"
+copy_audio = true
+
+[[passes]]
+shader = "caustic_shimmer"
+enabled = true
+[passes.params]
+intensity = 0.65
+scale = 7.5
+speed = 0.95
+tint = [0.28, 0.92, 1.0, 1.0]
+
+[[passes]]
+shader = "liquid_mirror"
+enabled = true
+[passes.params]
+amplitude = 0.014
+frequency = 8.5
+speed = 0.85
+
+[[passes]]
+shader = "bloom"
+enabled = true
+[passes.params]
+threshold = 0.64
+intensity = 0.55
+radius = 3.0

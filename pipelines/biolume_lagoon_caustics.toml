@@ -1,0 +1,34 @@
+name = "biolume_lagoon_caustics"
+description = "Bioluminescent turquoise caustics under an aurora wash with soft bokeh glow"
+input = "test_input.mp4"
+output = "output_biolume_lagoon_caustics.mp4"
+
+[settings]
+scale = 1.0
+crf = 18
+preset = "medium"
+copy_audio = true
+
+[[passes]]
+shader = "caustic_shimmer"
+enabled = true
+[passes.params]
+intensity = 0.62
+scale = 8.5
+speed = 0.8
+tint = [0.15, 1.0, 0.78, 1.0]
+
+[[passes]]
+shader = "aurora_veil"
+enabled = true
+[passes.params]
+intensity = 0.42
+speed = 0.45
+
+[[passes]]
+shader = "lens_prism_bokeh"
+enabled = true
+[passes.params]
+radius = 5.5
+intensity = 0.45
+threshold = 0.48

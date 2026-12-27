@@ -1,0 +1,43 @@
+name = "cathedral_god_rays"
+description = "Volumetric crepuscular light shafts streaming down with warm split toning and grain"
+input = "test_input.mp4"
+output = "output_cathedral_god_rays.mp4"
+
+[settings]
+scale = 1.0
+crf = 18
+preset = "medium"
+copy_audio = true
+
+[[passes]]
+shader = "god_rays"
+enabled = true
+[passes.params]
+light_x = 0.5
+light_y = 0.08
+intensity = 0.65
+decay = 0.93
+
+[[passes]]
+shader = "split_tone"
+enabled = true
+[passes.params]
+shadow_tint = [0.08, 0.12, 0.22, 1.0]
+highlight_tint = [1.0, 0.88, 0.62, 1.0]
+balance = 0.05
+strength = 0.45
+
+[[passes]]
+shader = "film_grain"
+enabled = true
+[passes.params]
+intensity = 0.05
+size = 1.2
+
+[[passes]]
+shader = "vignette"
+enabled = true
+[passes.params]
+intensity = 0.72
+radius = 0.76
+softness = 0.50

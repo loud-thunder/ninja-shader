@@ -1,0 +1,35 @@
+name = "petzval_swirl_portrait"
+description = "Vintage brass-lens Petzval swirl softness around a sharp center portrait zone"
+input = "test_input.mp4"
+output = "output_petzval_swirl_portrait.mp4"
+
+[settings]
+scale = 1.0
+crf = 18
+preset = "medium"
+copy_audio = true
+
+[[passes]]
+shader = "vignette_optical_blur"
+enabled = true
+[passes.params]
+blur_amount = 8.0
+swirl = 0.65
+inner_radius = 0.26
+
+[[passes]]
+shader = "film_curve_fade"
+enabled = true
+[passes.params]
+black_lift = 0.06
+highlight_rolloff = 0.92
+s_curve = 0.28
+saturation = 0.90
+
+[[passes]]
+shader = "halation"
+enabled = true
+[passes.params]
+intensity = 0.45
+threshold = 0.66
+radius = 3.0

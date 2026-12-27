@@ -1,0 +1,29 @@
+name = "dream_shutter_drag"
+description = "Slow-shutter exponential exposure trail with subtle directional drift"
+author = "ninja-shader"
+language = "wgsl"
+source = "dream_shutter_drag.wgsl"
+
+[[params]]
+name = "feedback"
+type = "float"
+default = 0.78
+min = 0.0
+max = 0.96
+description = "Shutter trail persistence amount"
+
+[[params]]
+name = "drift_x"
+type = "float"
+default = 0.002
+min = -0.02
+max = 0.02
+description = "Horizontal trail drift per frame"
+
+[[params]]
+name = "drift_y"
+type = "float"
+default = -0.001
+min = -0.02
+max = 0.02
+description = "Vertical trail drift per frame"

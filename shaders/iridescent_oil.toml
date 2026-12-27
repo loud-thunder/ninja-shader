@@ -1,0 +1,29 @@
+name = "iridescent_oil"
+description = "Thin-film soap-bubble and oil-slick rainbow phase modulation"
+author = "ninja-shader"
+language = "wgsl"
+source = "iridescent_oil.wgsl"
+
+[[params]]
+name = "intensity"
+type = "float"
+default = 0.65
+min = 0.0
+max = 1.5
+description = "Iridescent sheen blend strength"
+
+[[params]]
+name = "phase_scale"
+type = "float"
+default = 8.0
+min = 1.0
+max = 24.0
+description = "Rainbow phase frequency"
+
+[[params]]
+name = "speed"
+type = "float"
+default = 0.9
+min = 0.0
+max = 4.0
+description = "Color phase cycling speed"

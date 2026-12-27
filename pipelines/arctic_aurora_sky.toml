@@ -1,0 +1,41 @@
+name = "arctic_aurora_sky"
+description = "Emerald and violet aurora curtains drifting across misty polar twilight"
+input = "test_input.mp4"
+output = "output_arctic_aurora_sky.mp4"
+
+[settings]
+scale = 1.0
+crf = 18
+preset = "medium"
+copy_audio = true
+
+[[passes]]
+shader = "aurora_veil"
+enabled = true
+[passes.params]
+intensity = 0.62
+speed = 0.55
+
+[[passes]]
+shader = "atmospheric_fog"
+enabled = true
+[passes.params]
+density = 0.25
+speed = 0.20
+fog_color = [0.18, 0.26, 0.36, 1.0]
+
+[[passes]]
+shader = "bloom"
+enabled = true
+[passes.params]
+threshold = 0.62
+intensity = 0.55
+radius = 3.2
+
+[[passes]]
+shader = "vignette"
+enabled = true
+[passes.params]
+intensity = 0.68
+radius = 0.78
+softness = 0.50

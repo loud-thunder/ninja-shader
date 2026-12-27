@@ -1,0 +1,32 @@
+name = "velvet_psych_spiral"
+description = "Hypnotic spiral vortex dipped in duotone velvet shadows and slow shutter trails"
+input = "test_input.mp4"
+output = "output_velvet_psych_spiral.mp4"
+
+[settings]
+scale = 1.0
+crf = 18
+preset = "medium"
+copy_audio = true
+
+[[passes]]
+shader = "droste_spiral"
+enabled = true
+[passes.params]
+twist = -0.45
+zoom_speed = 0.35
+mix_amount = 0.72
+
+[[passes]]
+shader = "duotone_cyber"
+enabled = true
+[passes.params]
+strength = 0.70
+
+[[passes]]
+shader = "dream_shutter_drag"
+enabled = true
+[passes.params]
+feedback = 0.76
+drift_x = 0.002
+drift_y = 0.002

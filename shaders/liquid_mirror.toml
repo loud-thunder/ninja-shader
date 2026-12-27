@@ -1,0 +1,29 @@
+name = "liquid_mirror"
+description = "Smooth animated wave-domain UV distortion with subtle iridescent sheen"
+author = "ninja-shader"
+language = "wgsl"
+source = "liquid_mirror.wgsl"
+
+[[params]]
+name = "amplitude"
+type = "float"
+default = 0.025
+min = 0.0
+max = 0.12
+description = "Wave displacement amplitude"
+
+[[params]]
+name = "frequency"
+type = "float"
+default = 10.0
+min = 1.0
+max = 30.0
+description = "Spatial wave frequency"
+
+[[params]]
+name = "speed"
+type = "float"
+default = 1.4
+min = 0.0
+max = 5.0
+description = "Wave flow speed"

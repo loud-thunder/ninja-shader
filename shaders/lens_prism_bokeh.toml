@@ -1,0 +1,29 @@
+name = "lens_prism_bokeh"
+description = "Hexagonal ring highlight scatter for dreamy defocused bokeh optics"
+author = "ninja-shader"
+language = "wgsl"
+source = "lens_prism_bokeh.wgsl"
+
+[[params]]
+name = "radius"
+type = "float"
+default = 5.0
+min = 0.5
+max = 16.0
+description = "Bokeh ring scatter radius in pixels"
+
+[[params]]
+name = "intensity"
+type = "float"
+default = 0.45
+min = 0.0
+max = 1.5
+description = "Bokeh highlight blend intensity"
+
+[[params]]
+name = "threshold"
+type = "float"
+default = 0.45
+min = 0.0
+max = 0.95
+description = "Luminance bias toward bright speculars"

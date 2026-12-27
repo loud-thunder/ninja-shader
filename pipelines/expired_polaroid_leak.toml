@@ -1,0 +1,42 @@
+name = "expired_polaroid_leak"
+description = "Cross-processed instant film look with warm corner light leaks and matte blacks"
+input = "test_input.mp4"
+output = "output_expired_polaroid_leak.mp4"
+
+[settings]
+scale = 1.0
+crf = 18
+preset = "medium"
+copy_audio = true
+
+[[passes]]
+shader = "cross_process"
+enabled = true
+[passes.params]
+strength = 0.75
+contrast = 1.18
+shift_balance = 0.22
+
+[[passes]]
+shader = "light_leak"
+enabled = true
+[passes.params]
+intensity = 0.48
+speed = 0.4
+
+[[passes]]
+shader = "film_curve_fade"
+enabled = true
+[passes.params]
+black_lift = 0.10
+highlight_rolloff = 0.91
+s_curve = 0.20
+saturation = 0.85
+
+[[passes]]
+shader = "vignette"
+enabled = true
+[passes.params]
+intensity = 0.72
+radius = 0.74
+softness = 0.52

@@ -1,0 +1,34 @@
+name = "cathedral_stained_glass"
+description = "Vibrant Voronoi leaded stained-glass panes with luminous backlit bloom"
+input = "test_input.mp4"
+output = "output_cathedral_stained_glass.mp4"
+
+[settings]
+scale = 1.0
+crf = 18
+preset = "medium"
+copy_audio = true
+
+[[passes]]
+shader = "stained_glass"
+enabled = true
+[passes.params]
+cell_scale = 26.0
+lead_width = 0.09
+saturation = 1.45
+
+[[passes]]
+shader = "bloom"
+enabled = true
+[passes.params]
+threshold = 0.58
+intensity = 0.65
+radius = 3.2
+
+[[passes]]
+shader = "vignette"
+enabled = true
+[passes.params]
+intensity = 0.72
+radius = 0.76
+softness = 0.50

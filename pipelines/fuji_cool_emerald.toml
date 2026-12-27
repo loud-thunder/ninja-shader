@@ -1,0 +1,43 @@
+name = "fuji_cool_emerald"
+description = "Cool emerald-shadow film stock with soft bloom and crisp matte highlights"
+input = "test_input.mp4"
+output = "output_fuji_cool_emerald.mp4"
+
+[settings]
+scale = 1.0
+crf = 18
+preset = "medium"
+copy_audio = true
+
+[[passes]]
+shader = "split_tone"
+enabled = true
+[passes.params]
+shadow_tint = [0.05, 0.22, 0.20, 1.0]
+highlight_tint = [0.92, 0.96, 0.88, 1.0]
+balance = -0.1
+strength = 0.62
+
+[[passes]]
+shader = "film_curve_fade"
+enabled = true
+[passes.params]
+black_lift = 0.06
+highlight_rolloff = 0.93
+s_curve = 0.32
+saturation = 0.95
+
+[[passes]]
+shader = "bloom"
+enabled = true
+[passes.params]
+threshold = 0.72
+intensity = 0.45
+radius = 2.8
+
+[[passes]]
+shader = "film_grain"
+enabled = true
+[passes.params]
+intensity = 0.05
+size = 1.0

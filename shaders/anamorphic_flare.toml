@@ -1,0 +1,35 @@
+name = "anamorphic_flare"
+description = "Horizontal cinema streak flares extracted from bright highlights"
+author = "ninja-shader"
+language = "wgsl"
+source = "anamorphic_flare.wgsl"
+
+[[params]]
+name = "threshold"
+type = "float"
+default = 0.65
+min = 0.1
+max = 1.0
+description = "Brightness threshold for flare streaks"
+
+[[params]]
+name = "intensity"
+type = "float"
+default = 0.85
+min = 0.0
+max = 3.0
+description = "Flare brightness multiplier"
+
+[[params]]
+name = "spread"
+type = "float"
+default = 14.0
+min = 2.0
+max = 40.0
+description = "Horizontal streak length in pixels"
+
+[[params]]
+name = "tint"
+type = "color"
+default = [0.35, 0.72, 1.0, 1.0]
+description = "Streak tint color"

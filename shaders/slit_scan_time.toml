@@ -1,0 +1,29 @@
+name = "slit_scan_time"
+description = "Temporal scan-band frame blending creating progressive time-smear ribbons"
+author = "ninja-shader"
+language = "wgsl"
+source = "slit_scan_time.wgsl"
+
+[[params]]
+name = "decay"
+type = "float"
+default = 0.82
+min = 0.1
+max = 0.98
+description = "Temporal persistence of previous frame"
+
+[[params]]
+name = "band_count"
+type = "float"
+default = 12.0
+min = 2.0
+max = 60.0
+description = "Number of staggered time-lag bands"
+
+[[params]]
+name = "shift"
+type = "float"
+default = 0.003
+min = -0.02
+max = 0.02
+description = "Horizontal ribbon drift per frame"

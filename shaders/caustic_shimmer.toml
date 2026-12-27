@@ -1,0 +1,35 @@
+name = "caustic_shimmer"
+description = "Underwater refractive caustic web light overlay with cool dispersion"
+author = "ninja-shader"
+language = "wgsl"
+source = "caustic_shimmer.wgsl"
+
+[[params]]
+name = "intensity"
+type = "float"
+default = 0.55
+min = 0.0
+max = 1.5
+description = "Caustic highlight brightness"
+
+[[params]]
+name = "scale"
+type = "float"
+default = 7.0
+min = 2.0
+max = 20.0
+description = "Caustic web pattern scale"
+
+[[params]]
+name = "speed"
+type = "float"
+default = 0.9
+min = 0.0
+max = 3.0
+description = "Ripple shimmer speed"
+
+[[params]]
+name = "tint"
+type = "color"
+default = [0.35, 0.90, 1.0, 1.0]
+description = "Water caustic tint color"

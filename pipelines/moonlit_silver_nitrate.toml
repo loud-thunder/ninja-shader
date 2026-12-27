@@ -1,0 +1,48 @@
+name = "moonlit_silver_nitrate"
+description = "Classic monochrome silver nitrate look with cool blue shadows and crisp contrast"
+input = "test_input.mp4"
+output = "output_moonlit_silver_nitrate.mp4"
+
+[settings]
+scale = 1.0
+crf = 18
+preset = "medium"
+copy_audio = true
+
+[[passes]]
+shader = "grayscale"
+enabled = true
+[passes.params]
+strength = 1.0
+
+[[passes]]
+shader = "bleach_bypass"
+enabled = true
+[passes.params]
+strength = 0.6
+contrast = 1.32
+saturation = 0.0
+
+[[passes]]
+shader = "split_tone"
+enabled = true
+[passes.params]
+shadow_tint = [0.08, 0.14, 0.28, 1.0]
+highlight_tint = [0.90, 0.93, 1.0, 1.0]
+balance = 0.0
+strength = 0.45
+
+[[passes]]
+shader = "film_grain"
+enabled = true
+[passes.params]
+intensity = 0.08
+size = 1.3
+
+[[passes]]
+shader = "vignette"
+enabled = true
+[passes.params]
+intensity = 0.85
+radius = 0.68
+softness = 0.52

@@ -1,0 +1,33 @@
+name = "woodcut_etching"
+description = "Directional multi-angle cross-hatching engraving driven by luminance"
+author = "ninja-shader"
+language = "wgsl"
+source = "woodcut_etching.wgsl"
+
+[[params]]
+name = "density"
+type = "float"
+default = 140.0
+min = 40.0
+max = 360.0
+description = "Hatch line frequency across the frame"
+
+[[params]]
+name = "contrast"
+type = "float"
+default = 1.25
+min = 0.5
+max = 2.5
+description = "Ink-to-paper contrast"
+
+[[params]]
+name = "ink_color"
+type = "color"
+default = [0.10, 0.08, 0.07, 1.0]
+description = "Engraving ink color"
+
+[[params]]
+name = "paper_color"
+type = "color"
+default = [0.95, 0.91, 0.82, 1.0]
+description = "Background paper tone"

@@ -1,0 +1,40 @@
+name = "liquid_mercury_mirror"
+description = "Rippling liquid mercury reflection with monochrome base and iridescent sheen"
+input = "test_input.mp4"
+output = "output_liquid_mercury_mirror.mp4"
+
+[settings]
+scale = 1.0
+crf = 18
+preset = "medium"
+copy_audio = true
+
+[[passes]]
+shader = "liquid_mirror"
+enabled = true
+[passes.params]
+amplitude = 0.022
+frequency = 12.0
+speed = 1.2
+
+[[passes]]
+shader = "grayscale"
+enabled = true
+[passes.params]
+strength = 0.90
+
+[[passes]]
+shader = "iridescent_oil"
+enabled = true
+[passes.params]
+intensity = 0.45
+phase_scale = 7.0
+speed = 0.8
+
+[[passes]]
+shader = "bloom"
+enabled = true
+[passes.params]
+threshold = 0.65
+intensity = 0.60
+radius = 3.0

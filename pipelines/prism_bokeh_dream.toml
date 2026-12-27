@@ -1,0 +1,33 @@
+name = "prism_bokeh_dream"
+description = "Soft hexagonal bokeh scatter layered with pastel bloom and analog light leaks"
+input = "test_input.mp4"
+output = "output_prism_bokeh_dream.mp4"
+
+[settings]
+scale = 1.0
+crf = 18
+preset = "medium"
+copy_audio = true
+
+[[passes]]
+shader = "lens_prism_bokeh"
+enabled = true
+[passes.params]
+radius = 7.0
+intensity = 0.55
+threshold = 0.42
+
+[[passes]]
+shader = "bloom"
+enabled = true
+[passes.params]
+threshold = 0.60
+intensity = 0.70
+radius = 3.8
+
+[[passes]]
+shader = "light_leak"
+enabled = true
+[passes.params]
+intensity = 0.38
+speed = 0.5

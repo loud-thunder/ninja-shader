@@ -1,0 +1,49 @@
+name = "watercolor_sketchbook"
+description = "Soft painterly washes with darkened pigment borders and subtle cotton paper grain"
+input = "test_input.mp4"
+output = "output_watercolor_sketchbook.mp4"
+
+[settings]
+scale = 1.0
+crf = 18
+preset = "medium"
+copy_audio = true
+
+[[passes]]
+shader = "kuwahara_paint"
+enabled = true
+[passes.params]
+radius = 2.2
+strength = 0.85
+
+[[passes]]
+shader = "watercolor_edge"
+enabled = true
+[passes.params]
+edge_strength = 0.75
+paper_warmth = 0.22
+edge_radius = 1.6
+
+[[passes]]
+shader = "film_curve_fade"
+enabled = true
+[passes.params]
+black_lift = 0.08
+highlight_rolloff = 0.94
+s_curve = 0.18
+saturation = 0.88
+
+[[passes]]
+shader = "texture_overlay"
+enabled = true
+[passes.params]
+opacity = 0.14
+uv_scale = 3.0
+[passes.textures.overlay_tex]
+generator = "noise"
+seed = 202
+scale = 18.0
+octaves = 3
+persistence = 0.5
+lacunarity = 2.0
+animate = false

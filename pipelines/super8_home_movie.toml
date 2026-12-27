@@ -1,0 +1,41 @@
+name = "super8_home_movie"
+description = "Nostalgic Super-8 home movie look with flickering warm leaks, faded blacks, and grain"
+input = "test_input.mp4"
+output = "output_super8_home_movie.mp4"
+
+[settings]
+scale = 1.0
+crf = 18
+preset = "medium"
+copy_audio = true
+
+[[passes]]
+shader = "light_leak"
+enabled = true
+[passes.params]
+intensity = 0.58
+speed = 0.95
+
+[[passes]]
+shader = "film_curve_fade"
+enabled = true
+[passes.params]
+black_lift = 0.09
+highlight_rolloff = 0.90
+s_curve = 0.25
+saturation = 0.88
+
+[[passes]]
+shader = "film_grain"
+enabled = true
+[passes.params]
+intensity = 0.11
+size = 1.7
+
+[[passes]]
+shader = "vignette"
+enabled = true
+[passes.params]
+intensity = 0.90
+radius = 0.68
+softness = 0.45

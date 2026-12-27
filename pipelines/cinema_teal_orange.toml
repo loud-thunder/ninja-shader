@@ -1,0 +1,43 @@
+name = "cinema_teal_orange"
+description = "Modern theatrical teal-and-orange color grade with matte fade, halation, and fine grain"
+input = "test_input.mp4"
+output = "output_cinema_teal_orange.mp4"
+
+[settings]
+scale = 1.0
+crf = 18
+preset = "medium"
+copy_audio = true
+
+[[passes]]
+shader = "teal_orange"
+enabled = true
+[passes.params]
+strength = 0.85
+warmth = 0.42
+coolness = 0.38
+contrast = 1.15
+
+[[passes]]
+shader = "film_curve_fade"
+enabled = true
+[passes.params]
+black_lift = 0.04
+highlight_rolloff = 0.94
+s_curve = 0.30
+saturation = 0.98
+
+[[passes]]
+shader = "halation"
+enabled = true
+[passes.params]
+intensity = 0.35
+threshold = 0.72
+radius = 2.8
+
+[[passes]]
+shader = "film_grain"
+enabled = true
+[passes.params]
+intensity = 0.05
+size = 1.1

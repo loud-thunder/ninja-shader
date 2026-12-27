@@ -1,0 +1,35 @@
+name = "soft_focus_glamour"
+description = "Classic cinema diffusion filter with glowing halation and warm portrait toning"
+input = "test_input.mp4"
+output = "output_soft_focus_glamour.mp4"
+
+[settings]
+scale = 1.0
+crf = 18
+preset = "medium"
+copy_audio = true
+
+[[passes]]
+shader = "lens_prism_bokeh"
+enabled = true
+[passes.params]
+radius = 4.5
+intensity = 0.40
+threshold = 0.50
+
+[[passes]]
+shader = "halation"
+enabled = true
+[passes.params]
+intensity = 0.62
+threshold = 0.58
+radius = 3.6
+
+[[passes]]
+shader = "split_tone"
+enabled = true
+[passes.params]
+shadow_tint = [0.16, 0.10, 0.14, 1.0]
+highlight_tint = [1.0, 0.90, 0.78, 1.0]
+balance = 0.12
+strength = 0.45

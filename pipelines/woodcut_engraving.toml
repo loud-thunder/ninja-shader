@@ -1,0 +1,31 @@
+name = "woodcut_engraving"
+description = "Classic directional cross-hatching woodcut print on warm sepia paper"
+input = "test_input.mp4"
+output = "output_woodcut_engraving.mp4"
+
+[settings]
+scale = 1.0
+crf = 18
+preset = "medium"
+copy_audio = true
+
+[[passes]]
+shader = "woodcut_etching"
+enabled = true
+[passes.params]
+density = 135.0
+contrast = 1.32
+
+[[passes]]
+shader = "sepia"
+enabled = true
+[passes.params]
+intensity = 0.55
+
+[[passes]]
+shader = "vignette"
+enabled = true
+[passes.params]
+intensity = 0.65
+radius = 0.78
+softness = 0.50

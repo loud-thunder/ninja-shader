@@ -1,0 +1,32 @@
+name = "acid_vortex_kaleido"
+description = "Symmetric kaleidoscope prism folded into an iridescent spiraling vortex"
+input = "test_input.mp4"
+output = "output_acid_vortex_kaleido.mp4"
+
+[settings]
+scale = 1.0
+crf = 18
+preset = "medium"
+copy_audio = true
+
+[[passes]]
+shader = "kaleido_prism"
+enabled = true
+[passes.params]
+segments = 6.0
+
+[[passes]]
+shader = "droste_spiral"
+enabled = true
+[passes.params]
+twist = 0.35
+zoom_speed = 0.30
+mix_amount = 0.65
+
+[[passes]]
+shader = "iridescent_oil"
+enabled = true
+[passes.params]
+intensity = 0.62
+phase_scale = 8.5
+speed = 1.2

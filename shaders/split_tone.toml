@@ -1,0 +1,33 @@
+name = "split_tone"
+description = "Three-way shadow, midtone, and highlight color toning with adjustable balance"
+author = "ninja-shader"
+language = "wgsl"
+source = "split_tone.wgsl"
+
+[[params]]
+name = "shadow_tint"
+type = "color"
+default = [0.08, 0.16, 0.28, 1.0]
+description = "Color tint applied to dark regions"
+
+[[params]]
+name = "highlight_tint"
+type = "color"
+default = [1.0, 0.88, 0.68, 1.0]
+description = "Color tint applied to bright regions"
+
+[[params]]
+name = "balance"
+type = "float"
+default = 0.0
+min = -1.0
+max = 1.0
+description = "Shift pivot toward shadows (-) or highlights (+)"
+
+[[params]]
+name = "strength"
+type = "float"
+default = 0.65
+min = 0.0
+max = 1.0
+description = "Overall split-toning blend strength"

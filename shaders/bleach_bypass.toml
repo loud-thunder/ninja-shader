@@ -1,0 +1,29 @@
+name = "bleach_bypass"
+description = "Silver-retention high-contrast desaturation curve for gritty cinema stocks"
+author = "ninja-shader"
+language = "wgsl"
+source = "bleach_bypass.wgsl"
+
+[[params]]
+name = "strength"
+type = "float"
+default = 0.75
+min = 0.0
+max = 1.0
+description = "Bleach bypass blend strength"
+
+[[params]]
+name = "contrast"
+type = "float"
+default = 1.35
+min = 0.5
+max = 2.5
+description = "Highlight and shadow contrast punch"
+
+[[params]]
+name = "saturation"
+type = "float"
+default = 0.45
+min = 0.0
+max = 1.5
+description = "Residual color saturation"

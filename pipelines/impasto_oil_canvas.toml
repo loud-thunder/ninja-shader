@@ -1,0 +1,41 @@
+name = "impasto_oil_canvas"
+description = "Kuwahara oil brushwork layered with warm split toning and procedural canvas noise"
+input = "test_input.mp4"
+output = "output_impasto_oil_canvas.mp4"
+
+[settings]
+scale = 1.0
+crf = 18
+preset = "medium"
+copy_audio = true
+
+[[passes]]
+shader = "kuwahara_paint"
+enabled = true
+[passes.params]
+radius = 2.6
+strength = 0.92
+
+[[passes]]
+shader = "split_tone"
+enabled = true
+[passes.params]
+shadow_tint = [0.18, 0.14, 0.10, 1.0]
+highlight_tint = [1.0, 0.92, 0.76, 1.0]
+balance = 0.05
+strength = 0.45
+
+[[passes]]
+shader = "texture_overlay"
+enabled = true
+[passes.params]
+opacity = 0.16
+uv_scale = 4.0
+[passes.textures.overlay_tex]
+generator = "noise"
+seed = 101
+scale = 24.0
+octaves = 4
+persistence = 0.55
+lacunarity = 2.0
+animate = false

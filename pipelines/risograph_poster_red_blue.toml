@@ -1,0 +1,32 @@
+name = "risograph_poster_red_blue"
+description = "Misregistered fluorescent red and cobalt blue Risograph poster screen print"
+input = "test_input.mp4"
+output = "output_risograph_poster_red_blue.mp4"
+
+[settings]
+scale = 1.0
+crf = 18
+preset = "medium"
+copy_audio = true
+
+[[passes]]
+shader = "risograph_duotone"
+enabled = true
+[passes.params]
+ink_a = [0.96, 0.24, 0.30, 1.0]
+ink_b = [0.10, 0.34, 0.88, 1.0]
+misregister = 0.005
+grain = 0.24
+
+[[passes]]
+shader = "posterize"
+enabled = true
+[passes.params]
+levels = 6.0
+
+[[passes]]
+shader = "film_grain"
+enabled = true
+[passes.params]
+intensity = 0.06
+size = 1.2
