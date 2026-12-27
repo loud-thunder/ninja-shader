@@ -1,0 +1,41 @@
+name = "wong_kar_wai_shutter"
+description = "Step-printed slow-shutter cinema motion trails with cross-processed halation"
+input = "test_input.mp4"
+output = "output_wong_kar_wai_shutter.mp4"
+
+[settings]
+scale = 1.0
+crf = 18
+preset = "medium"
+copy_audio = true
+
+[[passes]]
+shader = "dream_shutter_drag"
+enabled = true
+[passes.params]
+feedback = 0.80
+drift_x = 0.003
+drift_y = -0.001
+
+[[passes]]
+shader = "cross_process"
+enabled = true
+[passes.params]
+strength = 0.65
+contrast = 1.18
+shift_balance = 0.18
+
+[[passes]]
+shader = "halation"
+enabled = true
+[passes.params]
+intensity = 0.55
+threshold = 0.62
+radius = 3.4
+
+[[passes]]
+shader = "film_grain"
+enabled = true
+[passes.params]
+intensity = 0.07
+size = 1.2

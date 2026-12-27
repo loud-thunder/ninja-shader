@@ -1,0 +1,41 @@
+name = "misty_dawn_sunbeams"
+description = "Warm morning fog pierced by golden god rays, soft light leak, and delicate film grain"
+input = "test_input.mp4"
+output = "output_misty_dawn_sunbeams.mp4"
+
+[settings]
+scale = 1.0
+crf = 18
+preset = "medium"
+copy_audio = true
+
+[[passes]]
+shader = "atmospheric_fog"
+enabled = true
+[passes.params]
+density = 0.34
+speed = 0.20
+fog_color = [0.90, 0.84, 0.76, 1.0]
+
+[[passes]]
+shader = "god_rays"
+enabled = true
+[passes.params]
+light_x = 0.25
+light_y = 0.15
+intensity = 0.58
+decay = 0.92
+
+[[passes]]
+shader = "light_leak"
+enabled = true
+[passes.params]
+intensity = 0.32
+speed = 0.35
+
+[[passes]]
+shader = "film_grain"
+enabled = true
+[passes.params]
+intensity = 0.05
+size = 1.1

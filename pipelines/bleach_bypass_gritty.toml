@@ -1,0 +1,33 @@
+name = "bleach_bypass_gritty"
+description = "High-contrast silver-retention cinema look with gritty grain and deep vignette"
+input = "test_input.mp4"
+output = "output_bleach_bypass_gritty.mp4"
+
+[settings]
+scale = 1.0
+crf = 18
+preset = "medium"
+copy_audio = true
+
+[[passes]]
+shader = "bleach_bypass"
+enabled = true
+[passes.params]
+strength = 0.85
+contrast = 1.42
+saturation = 0.38
+
+[[passes]]
+shader = "film_grain"
+enabled = true
+[passes.params]
+intensity = 0.09
+size = 1.4
+
+[[passes]]
+shader = "vignette"
+enabled = true
+[passes.params]
+intensity = 0.80
+radius = 0.72
+softness = 0.48

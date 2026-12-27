@@ -60,7 +60,7 @@ cargo run --release -- gui -i input.mp4 -p pipelines/retro_crt.toml
 
 ### Creator Workflow Highlights
 
-- **Live Recipe Hot-Swapping**: Select the pipeline list and press the **`↑` / `↓` arrow keys** to switch instantly between 76 included pipeline recipes while video plays seamlessly.
+- **Live Recipe Hot-Swapping**: Select the pipeline list and press the **`↑` / `↓` arrow keys** to switch instantly between 126 included pipeline recipes while video plays seamlessly.
 - **Real-Time Parameter & Texture Tuning**: Drag sliders and color pickers for any active pass. For texture-enabled shaders (like `texture_overlay`), switch texture slots dynamically between `📁 File` (with a native "Browse..." file picker), `🌀 Voronoi` (with seed slider and "🎲 Roll" randomizer), or `🌊 Noise / FBM`.
 - **Non-Blocking Background Export**: Click **Render Video** to kick off an asynchronous background render. An animated progress bar tracks completion percentage, rendered frames, and export FPS without dropping preview framerates.
 - **Interactive Preview Controls**:
@@ -92,7 +92,7 @@ choco install ffmpeg
 ### 2. Installation on macOS (Pre-built Binary)
 
 #### Quick Install (One-Liner)
-Download the standalone release binary directly into `~/.local/bin` and make it executable (all 42 shaders and 76 pipelines are embedded into the binary):
+Download the standalone release binary directly into `~/.local/bin` and make it executable (all 70 shaders and 126 pipelines are embedded into the binary):
 
 ```bash
 mkdir -p ~/.local/bin && \
@@ -191,7 +191,7 @@ flowchart LR
     P6 --> OUT[("Final Rendered Video<br/>(H.264 + Muxed Audio)")]
 ```
 
-### Curated Creative Effect Library (42 Built-In Shaders)
+### Curated Creative Effect Library (70 Built-In Shaders)
 
 #### 👾 1. Cyberpunk, Glitch & Datamosh
 | Shader | Lang | Description & Creative Applications |
@@ -261,9 +261,9 @@ flowchart LR
 
 ---
 
-## 76 Turnkey Pipeline Recipes
+## 126 Turnkey Pipeline Recipes
 
-`ninja-shader` includes 76 production-ready recipes in `pipelines/` ready to run out of the box:
+`ninja-shader` includes 126 production-ready recipes in `pipelines/` ready to run out of the box:
 
 | Recipe File | Passes | Visual Aesthetic |
 | :--- | :---: | :--- |
@@ -311,7 +311,7 @@ flowchart LR
 | `glitch_art_gallery.toml` | 4 | Pixel sort smearing → Macroblock corruption → RGB wave → Halftone dot matrix |
 | `noir_film.toml` | 4 | Rec. 709 black & white → Dirty texture overlay → Film grain → Deep vignette |
 
-*Explore all 76 recipes in [`pipelines/`](pipelines/).*
+*Explore all 126 recipes in [`pipelines/`](pipelines/).*
 
 ---
 

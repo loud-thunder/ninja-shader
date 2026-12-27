@@ -1,0 +1,43 @@
+name = "anamorphic_cinema_flare"
+description = "Widescreen anamorphic horizontal lens flares paired with teal-orange cinema grading"
+input = "test_input.mp4"
+output = "output_anamorphic_cinema_flare.mp4"
+
+[settings]
+scale = 1.0
+crf = 18
+preset = "medium"
+copy_audio = true
+
+[[passes]]
+shader = "anamorphic_flare"
+enabled = true
+[passes.params]
+threshold = 0.62
+intensity = 0.95
+spread = 18.0
+tint = [0.30, 0.72, 1.0, 1.0]
+
+[[passes]]
+shader = "teal_orange"
+enabled = true
+[passes.params]
+strength = 0.75
+warmth = 0.35
+coolness = 0.40
+contrast = 1.15
+
+[[passes]]
+shader = "film_grain"
+enabled = true
+[passes.params]
+intensity = 0.05
+size = 1.1
+
+[[passes]]
+shader = "vignette"
+enabled = true
+[passes.params]
+intensity = 0.65
+radius = 0.78
+softness = 0.48

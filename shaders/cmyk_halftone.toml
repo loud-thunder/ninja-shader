@@ -1,0 +1,21 @@
+name = "cmyk_halftone"
+description = "Rotated 4-screen CMYK offset print dot pattern on warm paper stock"
+author = "ninja-shader"
+language = "wgsl"
+source = "cmyk_halftone.wgsl"
+
+[[params]]
+name = "dot_scale"
+type = "float"
+default = 90.0
+min = 25.0
+max = 220.0
+description = "Halftone screen dot density"
+
+[[params]]
+name = "strength"
+type = "float"
+default = 0.88
+min = 0.0
+max = 1.0
+description = "Blend strength with original image"

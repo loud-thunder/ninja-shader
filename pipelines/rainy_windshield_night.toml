@@ -1,0 +1,43 @@
+name = "rainy_windshield_night"
+description = "Refractive raindrops sliding down glass with horizontal anamorphic headlight flares"
+input = "test_input.mp4"
+output = "output_rainy_windshield_night.mp4"
+
+[settings]
+scale = 1.0
+crf = 18
+preset = "medium"
+copy_audio = true
+
+[[passes]]
+shader = "rain_on_glass"
+enabled = true
+[passes.params]
+intensity = 0.80
+density = 20.0
+speed = 1.1
+
+[[passes]]
+shader = "anamorphic_flare"
+enabled = true
+[passes.params]
+threshold = 0.60
+intensity = 0.85
+spread = 16.0
+
+[[passes]]
+shader = "teal_orange"
+enabled = true
+[passes.params]
+strength = 0.68
+warmth = 0.38
+coolness = 0.42
+contrast = 1.15
+
+[[passes]]
+shader = "vignette"
+enabled = true
+[passes.params]
+intensity = 0.78
+radius = 0.72
+softness = 0.50

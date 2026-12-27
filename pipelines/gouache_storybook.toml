@@ -1,0 +1,40 @@
+name = "gouache_storybook"
+description = "Flat posterized gouache illustration with painterly brushwork and warm inked edges"
+input = "test_input.mp4"
+output = "output_gouache_storybook.mp4"
+
+[settings]
+scale = 1.0
+crf = 18
+preset = "medium"
+copy_audio = true
+
+[[passes]]
+shader = "kuwahara_paint"
+enabled = true
+[passes.params]
+radius = 2.4
+strength = 0.90
+
+[[passes]]
+shader = "posterize"
+enabled = true
+[passes.params]
+levels = 7.0
+
+[[passes]]
+shader = "split_tone"
+enabled = true
+[passes.params]
+shadow_tint = [0.18, 0.14, 0.24, 1.0]
+highlight_tint = [1.0, 0.92, 0.72, 1.0]
+balance = 0.08
+strength = 0.45
+
+[[passes]]
+shader = "watercolor_edge"
+enabled = true
+[passes.params]
+edge_strength = 0.65
+paper_warmth = 0.18
+edge_radius = 1.4

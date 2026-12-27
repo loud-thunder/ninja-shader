@@ -1,0 +1,37 @@
+name = "film_curve_fade"
+description = "Matte black lift, soft highlight roll-off, and gentle S-curve film response"
+author = "ninja-shader"
+language = "wgsl"
+source = "film_curve_fade.wgsl"
+
+[[params]]
+name = "black_lift"
+type = "float"
+default = 0.07
+min = 0.0
+max = 0.3
+description = "Lifts pure blacks into matte charcoal"
+
+[[params]]
+name = "highlight_rolloff"
+type = "float"
+default = 0.92
+min = 0.5
+max = 1.0
+description = "Compresses peak whites below clipping"
+
+[[params]]
+name = "s_curve"
+type = "float"
+default = 0.35
+min = 0.0
+max = 1.0
+description = "Midtone S-curve contrast shaping"
+
+[[params]]
+name = "saturation"
+type = "float"
+default = 0.92
+min = 0.0
+max = 1.5
+description = "Post-curve color saturation"

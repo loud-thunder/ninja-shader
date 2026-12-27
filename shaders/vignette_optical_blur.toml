@@ -1,0 +1,29 @@
+name = "vignette_optical_blur"
+description = "Edge-weighted Petzval lens softness and subtle tangential swirl"
+author = "ninja-shader"
+language = "wgsl"
+source = "vignette_optical_blur.wgsl"
+
+[[params]]
+name = "blur_amount"
+type = "float"
+default = 6.0
+min = 0.0
+max = 18.0
+description = "Maximum border blur radius in pixels"
+
+[[params]]
+name = "swirl"
+type = "float"
+default = 0.35
+min = 0.0
+max = 1.5
+description = "Tangential swirl factor at frame corners"
+
+[[params]]
+name = "inner_radius"
+type = "float"
+default = 0.28
+min = 0.05
+max = 0.8
+description = "Radius of sharp central sweet spot"

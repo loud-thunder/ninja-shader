@@ -1,0 +1,27 @@
+name = "atmospheric_fog"
+description = "Drifting layered procedural mist and horizon haze"
+author = "ninja-shader"
+language = "wgsl"
+source = "atmospheric_fog.wgsl"
+
+[[params]]
+name = "density"
+type = "float"
+default = 0.38
+min = 0.0
+max = 0.9
+description = "Maximum fog opacity"
+
+[[params]]
+name = "speed"
+type = "float"
+default = 0.25
+min = 0.0
+max = 2.0
+description = "Fog drift speed"
+
+[[params]]
+name = "fog_color"
+type = "color"
+default = [0.76, 0.82, 0.88, 1.0]
+description = "Atmospheric mist color"

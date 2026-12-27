@@ -1,0 +1,44 @@
+name = "velvia_vivid_slide"
+description = "Rich slide-film saturation with glowing highlights and selective warm luminance tint"
+input = "test_input.mp4"
+output = "output_velvia_vivid_slide.mp4"
+
+[settings]
+scale = 1.0
+crf = 18
+preset = "medium"
+copy_audio = true
+
+[[passes]]
+shader = "teal_orange"
+enabled = true
+[passes.params]
+strength = 0.65
+warmth = 0.35
+coolness = 0.25
+contrast = 1.24
+
+[[passes]]
+shader = "bloom"
+enabled = true
+[passes.params]
+threshold = 0.70
+intensity = 0.45
+radius = 2.6
+
+[[passes]]
+shader = "luma_key_tint"
+enabled = true
+[passes.params]
+target_luma = 0.72
+band_width = 0.28
+tint_color = [1.0, 0.65, 0.35, 1.0]
+strength = 0.35
+
+[[passes]]
+shader = "vignette"
+enabled = true
+[passes.params]
+intensity = 0.55
+radius = 0.80
+softness = 0.45

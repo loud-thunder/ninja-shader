@@ -1,0 +1,36 @@
+name = "coastal_morning_fog"
+description = "Cool layered coastal mist with lifted matte blacks and soft slate toning"
+input = "test_input.mp4"
+output = "output_coastal_morning_fog.mp4"
+
+[settings]
+scale = 1.0
+crf = 18
+preset = "medium"
+copy_audio = true
+
+[[passes]]
+shader = "atmospheric_fog"
+enabled = true
+[passes.params]
+density = 0.45
+speed = 0.22
+fog_color = [0.78, 0.85, 0.90, 1.0]
+
+[[passes]]
+shader = "film_curve_fade"
+enabled = true
+[passes.params]
+black_lift = 0.08
+highlight_rolloff = 0.92
+s_curve = 0.20
+saturation = 0.82
+
+[[passes]]
+shader = "split_tone"
+enabled = true
+[passes.params]
+shadow_tint = [0.12, 0.20, 0.28, 1.0]
+highlight_tint = [0.92, 0.94, 0.96, 1.0]
+balance = -0.1
+strength = 0.40

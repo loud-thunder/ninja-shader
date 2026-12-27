@@ -339,16 +339,16 @@ fn test_embedded_manifests_and_pipelines_count() {
     let embedded_shaders = ninja_shader::embedded::list_embedded_shaders();
     assert_eq!(
         embedded_shaders.len(),
-        42,
-        "Expected exactly 42 embedded shaders, found {}",
+        70,
+        "Expected exactly 70 embedded shaders, found {}",
         embedded_shaders.len()
     );
 
     let embedded_pipelines = ninja_shader::embedded::list_embedded_pipelines();
     assert_eq!(
         embedded_pipelines.len(),
-        76,
-        "Expected exactly 76 embedded pipelines, found {}",
+        126,
+        "Expected exactly 126 embedded pipelines, found {}",
         embedded_pipelines.len()
     );
 

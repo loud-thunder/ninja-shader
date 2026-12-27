@@ -1,0 +1,29 @@
+name = "watercolor_edge"
+description = "Pigment edge darkening and soft paper-wash blending for watercolor looks"
+author = "ninja-shader"
+language = "wgsl"
+source = "watercolor_edge.wgsl"
+
+[[params]]
+name = "edge_strength"
+type = "float"
+default = 0.65
+min = 0.0
+max = 2.0
+description = "Darkened pigment pooling intensity on edges"
+
+[[params]]
+name = "paper_warmth"
+type = "float"
+default = 0.15
+min = 0.0
+max = 0.6
+description = "Warm paper tint blended into highlights"
+
+[[params]]
+name = "edge_radius"
+type = "float"
+default = 1.5
+min = 0.5
+max = 4.0
+description = "Edge detection sample offset in pixels"

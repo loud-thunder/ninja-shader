@@ -1,0 +1,41 @@
+name = "charcoal_noir_etch"
+description = "Stark monochrome charcoal etching with gritty silver-retention contrast"
+input = "test_input.mp4"
+output = "output_charcoal_noir_etch.mp4"
+
+[settings]
+scale = 1.0
+crf = 18
+preset = "medium"
+copy_audio = true
+
+[[passes]]
+shader = "woodcut_etching"
+enabled = true
+[passes.params]
+density = 165.0
+contrast = 1.40
+ink_color = [0.06, 0.06, 0.07, 1.0]
+paper_color = [0.90, 0.89, 0.86, 1.0]
+
+[[passes]]
+shader = "grayscale"
+enabled = true
+[passes.params]
+strength = 1.0
+
+[[passes]]
+shader = "bleach_bypass"
+enabled = true
+[passes.params]
+strength = 0.50
+contrast = 1.25
+saturation = 0.0
+
+[[passes]]
+shader = "vignette"
+enabled = true
+[passes.params]
+intensity = 0.82
+radius = 0.72
+softness = 0.52

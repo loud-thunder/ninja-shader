@@ -1,0 +1,21 @@
+name = "kuwahara_paint"
+description = "Compact quadrant-variance Kuwahara filter for oil and gouache brushwork"
+author = "ninja-shader"
+language = "wgsl"
+source = "kuwahara_paint.wgsl"
+
+[[params]]
+name = "radius"
+type = "float"
+default = 2.0
+min = 1.0
+max = 5.0
+description = "Brushwork sampling radius in pixels"
+
+[[params]]
+name = "strength"
+type = "float"
+default = 0.9
+min = 0.0
+max = 1.0
+description = "Blend between original and painted output"

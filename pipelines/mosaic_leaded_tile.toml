@@ -1,0 +1,41 @@
+name = "mosaic_leaded_tile"
+description = "Textured ceramic mosaic tilework using Voronoi borders and watercolor pooling"
+input = "test_input.mp4"
+output = "output_mosaic_leaded_tile.mp4"
+
+[settings]
+scale = 1.0
+crf = 18
+preset = "medium"
+copy_audio = true
+
+[[passes]]
+shader = "stained_glass"
+enabled = true
+[passes.params]
+cell_scale = 34.0
+lead_width = 0.11
+saturation = 1.25
+
+[[passes]]
+shader = "watercolor_edge"
+enabled = true
+[passes.params]
+edge_strength = 0.50
+paper_warmth = 0.10
+edge_radius = 1.2
+
+[[passes]]
+shader = "texture_overlay"
+enabled = true
+[passes.params]
+opacity = 0.18
+uv_scale = 1.0
+[passes.textures.overlay_tex]
+generator = "voronoi"
+seed = 777
+scale = 22.0
+jitter = 0.85
+mode = "borders"
+metric = "euclidean"
+animate = false

@@ -1,0 +1,29 @@
+name = "rain_on_glass"
+description = "Animated refractive rain droplets and vertical streaks sliding down the lens"
+author = "ninja-shader"
+language = "wgsl"
+source = "rain_on_glass.wgsl"
+
+[[params]]
+name = "intensity"
+type = "float"
+default = 0.7
+min = 0.0
+max = 1.5
+description = "Droplet refraction strength"
+
+[[params]]
+name = "density"
+type = "float"
+default = 18.0
+min = 6.0
+max = 40.0
+description = "Raindrop column density"
+
+[[params]]
+name = "speed"
+type = "float"
+default = 1.0
+min = 0.0
+max = 3.0
+description = "Droplet slide speed"

@@ -1,0 +1,35 @@
+name = "slit_scan_time_ribbon"
+description = "Temporal staggered scan-band ribbons using previous-frame feedback"
+input = "test_input.mp4"
+output = "output_slit_scan_time_ribbon.mp4"
+
+[settings]
+scale = 1.0
+crf = 18
+preset = "medium"
+copy_audio = true
+
+[[passes]]
+shader = "slit_scan_time"
+enabled = true
+[passes.params]
+decay = 0.84
+band_count = 14.0
+shift = 0.004
+
+[[passes]]
+shader = "split_tone"
+enabled = true
+[passes.params]
+shadow_tint = [0.10, 0.14, 0.30, 1.0]
+highlight_tint = [1.0, 0.80, 0.58, 1.0]
+balance = 0.0
+strength = 0.42
+
+[[passes]]
+shader = "vignette"
+enabled = true
+[passes.params]
+intensity = 0.65
+radius = 0.78
+softness = 0.48

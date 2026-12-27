@@ -1,0 +1,32 @@
+name = "solarized_time_melt"
+description = "Sabattier solarization combined with temporal slit-scan bands and oil iridescence"
+input = "test_input.mp4"
+output = "output_solarized_time_melt.mp4"
+
+[settings]
+scale = 1.0
+crf = 18
+preset = "medium"
+copy_audio = true
+
+[[passes]]
+shader = "solarize"
+enabled = true
+[passes.params]
+threshold = 0.5
+
+[[passes]]
+shader = "slit_scan_time"
+enabled = true
+[passes.params]
+decay = 0.78
+band_count = 10.0
+shift = 0.005
+
+[[passes]]
+shader = "iridescent_oil"
+enabled = true
+[passes.params]
+intensity = 0.55
+phase_scale = 10.0
+speed = 1.0

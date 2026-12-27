@@ -1,0 +1,32 @@
+name = "hyperspeed_zoom_punch"
+description = "High-energy radial speed blur with chromatic edge split and horizontal flares"
+input = "test_input.mp4"
+output = "output_hyperspeed_zoom_punch.mp4"
+
+[settings]
+scale = 1.0
+crf = 18
+preset = "medium"
+copy_audio = true
+
+[[passes]]
+shader = "radial_zoom_blur"
+enabled = true
+[passes.params]
+strength = 0.12
+center_x = 0.5
+center_y = 0.5
+
+[[passes]]
+shader = "chromatic_aberration"
+enabled = true
+[passes.params]
+amount = 0.006
+
+[[passes]]
+shader = "anamorphic_flare"
+enabled = true
+[passes.params]
+threshold = 0.58
+intensity = 0.85
+spread = 16.0

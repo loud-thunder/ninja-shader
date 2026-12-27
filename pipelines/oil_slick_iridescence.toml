@@ -1,0 +1,34 @@
+name = "oil_slick_iridescence"
+description = "Flowing rainbow thin-film oil slick sheen over gentle liquid distortion"
+input = "test_input.mp4"
+output = "output_oil_slick_iridescence.mp4"
+
+[settings]
+scale = 1.0
+crf = 18
+preset = "medium"
+copy_audio = true
+
+[[passes]]
+shader = "iridescent_oil"
+enabled = true
+[passes.params]
+intensity = 0.78
+phase_scale = 9.5
+speed = 1.1
+
+[[passes]]
+shader = "liquid_mirror"
+enabled = true
+[passes.params]
+amplitude = 0.015
+frequency = 8.0
+speed = 0.9
+
+[[passes]]
+shader = "bloom"
+enabled = true
+[passes.params]
+threshold = 0.64
+intensity = 0.55
+radius = 3.0

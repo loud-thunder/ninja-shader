@@ -1,0 +1,42 @@
+name = "nordic_twilight_veil"
+description = "Calm Nordic blue-hour twilight with subtle aurora shimmer and matte film fade"
+input = "test_input.mp4"
+output = "output_nordic_twilight_veil.mp4"
+
+[settings]
+scale = 1.0
+crf = 18
+preset = "medium"
+copy_audio = true
+
+[[passes]]
+shader = "aurora_veil"
+enabled = true
+[passes.params]
+intensity = 0.40
+speed = 0.35
+
+[[passes]]
+shader = "split_tone"
+enabled = true
+[passes.params]
+shadow_tint = [0.08, 0.14, 0.28, 1.0]
+highlight_tint = [0.85, 0.78, 0.96, 1.0]
+balance = -0.1
+strength = 0.52
+
+[[passes]]
+shader = "film_curve_fade"
+enabled = true
+[passes.params]
+black_lift = 0.06
+highlight_rolloff = 0.93
+s_curve = 0.24
+saturation = 0.88
+
+[[passes]]
+shader = "film_grain"
+enabled = true
+[passes.params]
+intensity = 0.05
+size = 1.1

@@ -1,0 +1,29 @@
+name = "radial_zoom_blur"
+description = "Multi-tap radial speed blur emanating from a focal center point"
+author = "ninja-shader"
+language = "wgsl"
+source = "radial_zoom_blur.wgsl"
+
+[[params]]
+name = "strength"
+type = "float"
+default = 0.08
+min = 0.0
+max = 0.35
+description = "Radial zoom blur trail length"
+
+[[params]]
+name = "center_x"
+type = "float"
+default = 0.5
+min = 0.0
+max = 1.0
+description = "Focal center X coordinate"
+
+[[params]]
+name = "center_y"
+type = "float"
+default = 0.5
+min = 0.0
+max = 1.0
+description = "Focal center Y coordinate"
